@@ -1,0 +1,228 @@
+<?php
+/**
+ * 后台设置页：填写 RSSOK 平台用户名、查看缓存状态。
+ *
+ * @package RSSOK
+ */
+
+namespace RSSOK;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Admin {
+
+	/** 设置页 slug */
+	const PAGE = 'rssok';
+
+	/**
+	 * 注册钩子。
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
+		add_action( 'admin_post_rssok_save', array( __CLASS__, 'handle_save' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( RSSOK_FILE ), array( __CLASS__, 'plugin_action_links' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'maybe_notice' ) );
+	}
+
+	/**
+	 * 插件列表「设置」链接。
+	 *
+	 * @param array $links 操作链接。
+	 * @return array
+	 */
+	public static function plugin_action_links( $links ) {
+		$settings = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'options-general.php?page=' . self::PAGE ) ),
+			esc_html__( '设置', 'rssok' )
+		);
+
+		array_unshift( $links, $settings );
+
+		return $links;
+	}
+
+	/**
+	 * 添加设置菜单。
+	 */
+	public static function add_menu() {
+		add_options_page(
+			esc_html__( 'RSS聚合阅读器', 'rssok' ),
+			esc_html__( 'RSS聚合阅读器', 'rssok' ),
+			'manage_options',
+			self::PAGE,
+			array( __CLASS__, 'render_page' )
+		);
+	}
+
+	/**
+	 * 环境不满足时提示。
+	 */
+	public static function maybe_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( ! extension_loaded( 'simplexml' ) ) {
+			echo '<div class="notice notice-error"><p>'
+				. esc_html__( 'RSS聚合阅读器 需要 PHP 的 simplexml 扩展，请先启用该扩展。', 'rssok' )
+				. '</p></div>';
+
+			return;
+		}
+
+		if ( ! Feed::cache_writable() ) {
+			echo '<div class="notice notice-warning"><p>'
+				. esc_html__( 'RSS聚合阅读器 无法写入缓存目录，页面仍可显示，但每次访问都会重新抓取源站。请检查 uploads 目录权限。', 'rssok' )
+				. '</p></div>';
+		}
+	}
+
+	/**
+	 * 跳回设置页并带提示。
+	 *
+	 * @param string $message 提示标识。
+	 */
+	private static function redirect( $message ) {
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'      => self::PAGE,
+					'rssok_msg' => $message,
+				),
+				admin_url( 'options-general.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * 保存设置。
+	 */
+	public static function handle_save() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( '权限不足。', 'rssok' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'rssok_save' );
+
+		$form_action = isset( $_POST['rssok_action'] ) ? sanitize_key( wp_unslash( $_POST['rssok_action'] ) ) : 'save'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		if ( 'clear' === $form_action ) {
+			Feed::clear_cache();
+			self::redirect( 'cleared' );
+		}
+
+		$username = isset( $_POST['rssok_username'] ) ? wp_unslash( $_POST['rssok_username'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$saved    = Settings::save( array( 'username' => $username ) );
+
+		if ( is_wp_error( $saved ) ) {
+			self::redirect( 'invalid' );
+		}
+
+		Feed::clear_cache();
+
+		self::redirect( 'saved' );
+	}
+
+	/**
+	 * 输出设置页。
+	 */
+	public static function render_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$username  = Settings::username();
+		$entry_url = Front::entry_url();
+		$site_url  = Plugin::site_url();
+		$stats     = Feed::stats();
+		$message   = isset( $_GET['rssok_msg'] ) ? sanitize_key( wp_unslash( $_GET['rssok_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		$msg_map = array(
+			'saved'   => array( 'success', __( '设置已保存。', 'rssok' ) ),
+			'cleared' => array( 'success', __( '缓存已清空，下次访问会重新抓取内容。', 'rssok' ) ),
+			'invalid' => array( 'error', __( '用户名只能包含英文字母或数字，不能包含斜杠、空格、中文等字符。', 'rssok' ) ),
+		);
+
+		$cache_time = $stats['newest'] ? wp_date( 'Y-m-d H:i', $stats['newest'] ) : __( '暂无缓存', 'rssok' );
+		?>
+		<div class="wrap">
+			<h1><?php echo esc_html__( 'RSS聚合阅读器', 'rssok' ); ?></h1>
+
+			<?php if ( isset( $msg_map[ $message ] ) ) : ?>
+				<?php list( $type, $text ) = $msg_map[ $message ]; ?>
+				<div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible"><p><?php echo esc_html( $text ); ?></p></div>
+			<?php endif; ?>
+
+			<div style="margin:14px 0 18px;padding:14px 16px;border:1px solid #dcdcde;border-radius:8px;background:#f6f7f7;line-height:1.9;font-size:14px;color:#50575e;">
+				<p style="margin:0 0 8px;">
+					<?php
+					printf(
+						/* translators: %s: 平台域名 */
+						esc_html__( '只需填写您在 RSSOK 平台的“用户名”（注意是用户名不是昵称），可在%s查看用户名。', 'rssok' ),
+						'<a href="' . esc_url( $site_url . '/user' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '个人中心', 'rssok' ) . '</a>'
+					);
+					?>
+				</p>
+				<p style="margin:0;font-size:13px;">
+					<a href="<?php echo esc_url( $site_url . '/favorites' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '公开收藏夹', 'rssok' ); ?></a>
+					丨<a href="<?php echo esc_url( $site_url . '/user?tab=profile' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '设置用户名', 'rssok' ); ?></a>
+					丨<a href="<?php echo esc_url( $entry_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '查看前台', 'rssok' ); ?></a>
+				</p>
+			</div>
+
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="rssok_save">
+				<?php wp_nonce_field( 'rssok_save' ); ?>
+
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row">
+								<label for="rssok_username"><?php echo esc_html__( 'RSSOK 平台用户名', 'rssok' ); ?></label>
+							</th>
+							<td>
+								<input type="text" id="rssok_username" name="rssok_username"
+									class="regular-text code" value="<?php echo esc_attr( $username ); ?>"
+									placeholder="<?php echo esc_attr__( '例如：feiyu', 'rssok' ); ?>" autocomplete="off">
+								<p class="description">
+									<?php echo esc_html__( '仅允许英文字母或数字。填写后访问下面地址即可看到聚合阅读页面。', 'rssok' ); ?>
+									<a href="<?php echo esc_url( $entry_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $entry_url ); ?></a>
+								</p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo esc_html__( '缓存状态', 'rssok' ); ?></th>
+							<td>
+								<p class="description" style="margin-top:0;">
+									<?php
+									printf(
+										/* translators: 1: 文件数, 2: 体积, 3: 最近更新时间, 4: 有效期 */
+										esc_html__( '共 %1$s 个缓存文件，占用 %2$s，最近更新 %3$s，有效期 %4$s 小时。', 'rssok' ),
+										esc_html( (string) $stats['files'] ),
+										esc_html( size_format( (int) $stats['bytes'], 1 ) ),
+										esc_html( $cache_time ),
+										esc_html( (string) round( $stats['ttl'] / HOUR_IN_SECONDS, 1 ) )
+									);
+									?>
+									<br>
+									<code><?php echo esc_html( $stats['dir'] ); ?></code>
+									<?php if ( ! $stats['writable'] ) : ?>
+										<br><strong style="color:#b32d2e;"><?php echo esc_html__( '目录不可写，缓存不会生效。', 'rssok' ); ?></strong>
+									<?php endif; ?>
+								</p>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<p class="submit">
+					<button type="submit" name="rssok_action" value="save" class="button button-primary"><?php echo esc_html__( '保存设置', 'rssok' ); ?></button>
+					<button type="submit" name="rssok_action" value="clear" class="button"><?php echo esc_html__( '清空缓存', 'rssok' ); ?></button>
+				</p>
+			</form>
+		</div>
+		<?php
+	}
+}

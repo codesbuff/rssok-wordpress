@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 读取插件版本
+        id: ver
+        run: |
+          VERSION=$(grep -m1 '^ \* Version:' rssok.php | awk '{print $3}')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "打包版本：$VERSION"
+
+      - name: 语法检查
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l
+
+      - name: 组装插件目录
+        run: |
+          mkdir -p build/rssok
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'docs' \
+            --exclude 'build' \
+            --exclude '.gitignore' \
+            --exclude '.gitattributes' \
+            --exclude '*.zip' \
+            ./ build/rssok/
+
+      - name: 生成 zip
+        run: |
+          cd build
+          zip -rq "../rssok-${{ steps.ver.outputs.version }}.zip" rssok
+          cd ..
+          unzip -l "rssok-${{ steps.ver.outputs.version }}.zip"
+
+      - name: 上传到 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rssok-*.zip
+          generate_release_notes: true

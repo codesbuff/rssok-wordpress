@@ -1,0 +1,246 @@
+# RSS 聚合阅读器（RSSOK for WordPress）
+
+[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](CHANGELOG.md)
+[![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-21759b.svg)](https://wordpress.org/)
+[![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
+[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
+
+一个 WordPress 插件：**填一个 [RSSOK](https://rss.xxmd.com) 用户名，就得到一个漂亮、免维护的 RSS 聚合阅读页。**
+
+不用写代码、不用配主题、不用维护服务器端的抓取任务。你的收藏夹更新了，页面自动跟着更新。
+
+![亮色模式](docs/images/demo-light.png)
+
+![暗色模式](docs/images/demo-dark.png)
+
+下面这张是本插件装在 WordPress 站点上的实际渲染效果（1440px 宽，自动适配手机）：
+
+![插件前台效果](docs/images/plugin-front.png)
+
+---
+
+## 目录
+
+- [它解决什么问题](#它解决什么问题)
+- [功能特性](#功能特性)
+- [环境要求](#环境要求)
+- [安装](#安装)
+- [配置教程（三步）](#配置教程三步)
+- [访问你的聚合页](#访问你的聚合页)
+- [缓存与性能](#缓存与性能)
+- [自定义](#自定义)
+- [常见问题](#常见问题)
+- [目录结构](#目录结构)
+- [参与开发](#参与开发)
+- [更新日志](#更新日志)
+- [许可协议](#许可协议)
+
+---
+
+## 它解决什么问题
+
+自己做一个 RSS 阅读站，通常要装一堆插件、配 Cron 抓取、处理图片和缓存，还要忍受主题冲突和样式错乱。
+
+这个插件的思路是把重复劳动交给 RSSOK 平台：平台负责抓取、去重、排序，插件只负责**渲染**。所以插件很轻——它不抓网页、不写数据库、不跑定时任务，只缓存一份聚合好的 JSON 并提供页面。
+
+适合这些场景：
+
+- 个人博客加一个「我在读什么」页面
+- 团队内部做一个行业信息聚合看板
+- 把收藏的 20 个网站做成一个按时间排序的信息流
+
+## 功能特性
+
+- **零维护**：只填用户名，更新全在平台侧完成，插件不用动
+- **按源聚合**：每个网站一个卡片，卡片内按时间倒序列出最新 10 篇
+- **分类分组**：你在平台怎么分类，页面就怎么分组，分类内按最近更新时间排序
+- **图标取色**：自动下载站点图标并提取主色，作为卡片强调色（带并发预热与失败回落）
+- **暗色模式**：跟随系统，也可手动切换，配色单独调过
+- **加载更多**：IntersectionObserver + AJAX 分批加载，不刷新页面
+- **自带缓存**：6 小时文件缓存 + 刷新锁 + 旧数据兜底，源站抖动不会白屏
+- **不侵入主题**：整页独立渲染，复用站点页头页脚逻辑，不依赖主题 CSS
+- **可分发**：配置存 options、缓存在 uploads，插件目录只读也能正常工作；支持多站点
+- **可翻译**：界面文案全部走 text domain，自带 `languages/rssok.pot`
+
+## 环境要求
+
+| 项目 | 要求 |
+|---|---|
+| WordPress | 5.8 或更高（已在 7.1 上验证） |
+| PHP | 7.4 或更高（推荐 8.1+，已在 7.4 / 8.3 / 8.5 上语法校验） |
+| 扩展 | SimpleXML（解析 Feed）；GD 可选，装了才会提取图标主色 |
+| 目录权限 | `wp-content/uploads` 可写（缓存写在这里） |
+
+## 安装
+
+**方式一：后台上传（推荐）**
+
+1. 到本仓库的 **Releases** 页面下载 `rssok-x.y.z.zip`
+2. 后台 → 插件 → 安装插件 → 上传插件 → 选择 zip → 立即安装
+3. 启用插件
+
+**方式二：FTP / 面板上传**
+
+把 `rssok` 整个目录传到 `wp-content/plugins/`，然后在后台插件列表里启用。
+
+**方式三：WP-CLI**
+
+```bash
+wp plugin install rssok-1.2.1.zip --activate
+```
+
+启用后会跳到设置页；也可以之后从「设置 → RSS聚合阅读器」进入。
+
+## 配置教程（三步）
+
+### 第一步：拿到你的 RSSOK 用户名
+
+用户名不是昵称。登录 [RSSOK 平台](https://rss.xxmd.com) 后，在 [个人中心](https://rss.xxmd.com/user?tab=profile) 查看或设置用户名。
+
+注意：**用户名 180 天内只能改一次**，想好再改。只允许英文字母和数字。
+
+### 第二步：把收藏夹设为公开
+
+打开「我的收藏」页面，点标题旁的「已公开」按钮切换到公开状态。只有公开的收藏夹，插件才读得到。
+
+![公开收藏夹](docs/images/favorites.png)
+
+顺手把感兴趣的站点收藏进去，页面就会有内容了。
+
+### 第三步：在 WordPress 里填用户名
+
+后台 → 设置 → RSS聚合阅读器，填入用户名，保存。
+
+![插件设置页](docs/images/admin-settings.png)
+
+设置页下面还会显示缓存状态：缓存目录、文件数、占用空间、最近更新时间、有效期，以及目录不可写时的红色告警。
+
+## 访问你的聚合页
+
+- 伪静态正常：`https://你的域名/rssok`
+- 没开伪静态：`https://你的域名/?rssok=1`（同样可用，也会自动识别 `/index.php/rssok`）
+
+想让它出现在导航菜单里：外观 → 菜单 → 自定义链接，URL 填 `/rssok`，链接文字随意。
+
+页面是独立渲染的，不套主题模板，所以换主题不会影响它的样子；它会读取站点名称、时区和日期格式。
+
+## 缓存与性能
+
+插件把聚合结果缓存成 JSON 文件，位置在：
+
+```
+wp-content/uploads/rssok-cache/
+├── index.php                 # 目录访问兜底
+├── .htaccess                 # Apache 下禁止直接访问
+├── feed-<hash>.json          # 聚合数据
+└── icon-color-<hash>.json    # 图标主色
+```
+
+`<hash>` 由站点盐值参与计算，外人无法凭 Feed 地址推算缓存路径。
+
+| 机制 | 说明 |
+|---|---|
+| 有效期 | 6 小时（`rssok_cache_ttl` 可改） |
+| 过期刷新 | 只有一个请求去回源，其余请求立刻拿旧数据，不排队等 |
+| 回源失败 | 继续用旧缓存，页面不会突然空掉 |
+| 写入方式 | 临时文件 + rename，避免并发读到半截 JSON |
+| 自动清理 | 1% 概率顺带清理：数据 30 天、图标色 120 天、临时文件 1 小时 |
+| 手动清理 | 设置页「清空缓存」按钮 |
+
+实测（PHP 8.5 / 20 个源 / 332 篇文章）：冷缓存首屏约 0.97 s，热缓存约 0.38 s，其中 WordPress 自身引导约 0.2 s；Feed 抓取约 0.5 s、解析 3 ms。
+
+## 自定义
+
+### 换 RSSOK 平台域名
+
+插件默认指向 `https://rss.xxmd.com`，两种方式可以覆盖，不用改代码：
+
+```php
+// 方式一：在 wp-config.php 里定义常量
+define( 'RSSOK_SITE', 'https://rss.example.com' );
+
+// 方式二：在主题 functions.php 或插件里挂过滤器
+add_filter( 'rssok_site_url', function () {
+    return 'https://rss.example.com';
+} );
+```
+
+### 过滤器一览
+
+| 过滤器 | 默认值 | 作用 |
+|---|---|---|
+| `rssok_site_url` | `https://rss.xxmd.com` | 平台地址 |
+| `rssok_cache_ttl` | `21600` | 聚合数据缓存秒数，设 0 表示每次都回源 |
+| `rssok_page_cache_ttl` | `60` | 页面 `Cache-Control` 秒数，设 0 关闭 |
+| `rssok_per_page` | `6` | 「加载更多」每次加载的网站数 |
+| `rssok_color_budget` | `8` | 单次请求最多解析几个图标主色 |
+
+## 常见问题
+
+**页面显示「收藏夹未公开」**
+去 RSSOK 平台的「我的收藏」把状态切成公开，再回后台点一次「清空缓存」。
+
+**页面显示「尚未配置用户名」**
+设置页还没填用户名，或者填的字符不合法（只允许字母和数字）。
+
+**后台出现「缓存目录不可写」红字**
+`wp-content/uploads` 没有写权限。给 PHP 运行用户写权限，或把 uploads 目录权限调到 755/775。
+
+**升级插件会不会丢配置？**
+不会。1.2.0 起配置存 options 表，缓存存 uploads，插件目录可以整个替换。从 1.1.x 升级时，旧的 `data/settings.php` 会自动迁移并删除。
+
+**能用在多站点吗？**
+能。每个子站有独立配置和独立缓存；网络停用/删除插件时会遍历所有子站清理数据。
+
+**图标不显示或者只有灰色圆点？**
+图标是从 Feed 里带的地址下载的。目标站返回 403、图片过小、或是低饱和度图标时，插件会回落到主题配色，这是预期行为。
+
+**会不会拖慢整站？**
+只在你访问 `/rssok` 时运行，其它页面零开销。缓存齐全时一次渲染大约几十毫秒。
+
+## 目录结构
+
+```
+rssok/
+├── rssok.php                       # 插件入口、常量、加载
+├── includes/
+│   ├── class-rssok-plugin.php      # 生命周期、升级、路由规则
+│   ├── class-rssok-settings.php    # 配置读写、校验、旧版迁移
+│   ├── class-rssok-feed.php        # 抓取、解析、缓存、GC
+│   ├── class-rssok-front.php       # 前台渲染、图标取色、AJAX
+│   ├── class-rssok-admin.php       # 后台设置页
+│   └── class-rssok-files.php       # 文件操作安全封装
+├── views/
+│   ├── home.php                    # 聚合页模板
+│   └── card.php                    # 单个网站卡片
+├── assets/
+│   ├── style.css
+│   ├── rssok.js
+│   ├── logo.png
+│   └── favicon.ico
+├── languages/
+│   └── rssok.pot
+├── docs/images/                    # README 用的截图
+├── uninstall.php
+├── readme.txt                      # WordPress 插件目录格式
+├── CHANGELOG.md
+└── LICENSE
+```
+
+## 参与开发
+
+```bash
+git clone <repo> rssok
+```
+
+- 代码风格：WordPress Coding Standards，命名空间 `RSSOK`，函数前缀 `rssok_`
+- 提交前跑一遍语法检查：`find . -name '*.php' -exec php -l {} \;`
+- 发版：改 `rssok.php` 头部版本号与 `RSSOK_VERSION`、补 `CHANGELOG.md`，然后打 tag；GitHub Actions 会自动生成 `rssok-<version>.zip` 挂到 Release，zip 里不含 `.git`、`docs`、`.github` 等开发文件
+
+## 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 许可协议
+
+GPL-2.0-or-later，见 [LICENSE](LICENSE)。
