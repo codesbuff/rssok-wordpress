@@ -1,8 +1,8 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
 [![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](CHANGELOG.md)
-[![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-21759b.svg)](https://wordpress.org/)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
+[![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
 
 一个 WordPress 插件：**填一个 [RSSOK](https://rss.xxmd.com) 用户名，就得到一个漂亮、免维护的 RSS 聚合阅读页。**
