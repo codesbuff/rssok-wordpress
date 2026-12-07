@@ -26,6 +26,9 @@ final class Feed {
 	/** 缓存目录名（位于 uploads 下） */
 	const CACHE_DIR_NAME = 'rssok-cache';
 
+	/** 缓存数据结构版本：字段变化时自增，旧缓存自动作废重抓 */
+	const CACHE_SCHEMA = 2;
+
 	const NS_RSSOK = 'urn:rssok:favorites:1';
 	const NS_MEDIA = 'http://search.yahoo.com/mrss/';
 
@@ -186,6 +189,11 @@ final class Feed {
 		$data = json_decode( $raw, true );
 
 		if ( ! is_array( $data ) || ! isset( $data['categories'] ) || ! is_array( $data['categories'] ) ) {
+			return null;
+		}
+
+		// 旧版本缓存缺少新字段（如 go 跳转地址）：直接作废，让下一次请求重新抓取。
+		if ( ! isset( $data['v'] ) || self::CACHE_SCHEMA !== (int) $data['v'] ) {
 			return null;
 		}
 
@@ -450,6 +458,10 @@ final class Feed {
 				}
 			}
 
+			// 跳转页与摘要页：标题优先走 go-url（直接跳原文），没有才退回 summary-url / link。
+			$go_url      = self::absolute_url( (string) $ix->{'go-url'} );
+			$summary_url = self::absolute_url( (string) $ix->{'summary-url'} );
+
 			$cover      = trim( (string) $ix->cover );
 			$thumb      = '';
 			$thumb_node = $item->children( self::NS_MEDIA )->thumbnail;
@@ -464,6 +476,8 @@ final class Feed {
 			$feeds[ $feed_id ]['articles'][] = array(
 				'title'       => self::decode( (string) $item->title ),
 				'link'        => trim( (string) $item->link ),
+				'summary'     => '' !== $summary_url ? $summary_url : trim( (string) $item->link ),
+				'go'          => $go_url,
 				'guid'        => trim( (string) $item->guid ),
 				'description' => self::decode( (string) $item->description ),
 				'time'        => $pub_date,
@@ -513,6 +527,7 @@ final class Feed {
 		ksort( $categories );
 
 		return array(
+			'v'          => self::CACHE_SCHEMA,
 			'meta'       => $meta,
 			'categories' => $categories,
 		);
@@ -529,12 +544,36 @@ final class Feed {
 	}
 
 	/**
+	 * 校验 Feed 里的绝对链接，只放行 http/https。
+	 *
+	 * @param string $url 原始链接。
+	 * @return string 合法返回清洗后的地址，否则空串。
+	 */
+	private static function absolute_url( $url ) {
+		$url = trim( (string) $url );
+
+		if ( '' === $url ) {
+			return '';
+		}
+
+		$url = esc_url_raw( $url );
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+
+		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) || '' === (string) wp_parse_url( $url, PHP_URL_HOST ) ) {
+			return '';
+		}
+
+		return $url;
+	}
+
+	/**
 	 * 空数据结构。
 	 *
 	 * @return array
 	 */
 	private static function empty_data() {
 		return array(
+			'v'          => self::CACHE_SCHEMA,
 			'meta'       => array(
 				'title'       => '',
 				'link'        => '',

@@ -4,7 +4,7 @@ Tags: rss, feed, rssok, reader, aggregator
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
+= 1.2.3 =
+* 卡片标题改为直达 `<rssok:go-url>` 跳转页，点开即跳原文，不再先进摘要页；
+* Feed 解析新增 `go` / `summary` 字段，链接只放行 http、https；
+* 缓存结构加版本号，升级后旧缓存自动作废重抓，无需手动清缓存。
+
 = 1.2.2 =
 * 设置页帮助链接改指向插件 GitHub 仓库：新增「GitHub」「查看详细教程」两个入口，教程、更新日志、问题反馈都在仓库里，不再跳转外部文档站；
 * 新增 `rssok_github_url` 过滤器，二次分发时可替换仓库地址。
@@ -99,6 +104,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * 内容缓存 6 小时，设置页新增「清空缓存」。
 
 == Upgrade Notice =
+
+= 1.2.3 =
+卡片标题改为直达 go 跳转页；升级后旧缓存自动重抓，无需手动清缓存。
 
 = 1.2.2 =
 设置页帮助链接指向 GitHub 仓库，教程与反馈都在仓库里；建议升级。

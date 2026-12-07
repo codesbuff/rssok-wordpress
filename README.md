@@ -1,6 +1,6 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
-[![Version](https://img.shields.io/badge/version-1.2.2-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.3-blue.svg)](CHANGELOG.md)
 [![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
@@ -53,6 +53,7 @@
 
 - **零维护**：只填用户名，更新全在平台侧完成，插件不用动
 - **按源聚合**：每个网站一个卡片，卡片内按时间倒序列出最新 10 篇
+- **标题直达原文**：卡片标题走 Feed 里的 `<rssok:go-url>` 跳转页，点开即跳原文，不经过摘要页
 - **分类分组**：你在平台怎么分类，页面就怎么分组，分类内按最近更新时间排序
 - **图标取色**：自动下载站点图标并提取主色，作为卡片强调色（带并发预热与失败回落）
 - **暗色模式**：跟随系统，也可手动切换，配色单独调过

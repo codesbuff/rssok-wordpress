@@ -57,9 +57,13 @@ $feed_initial = \RSSOK\Front::initial( '' !== $feed['name'] ? $feed['name'] : 'R
 
 	<ul class="article-list">
 		<?php foreach ( $feed['articles'] as $ai => $article ) : ?>
+		<?php
+		// 标题直达 go 跳转页（点开即跳原文），没有 go 地址才回退摘要页。
+		$article_url = ! empty( $article['go'] ) ? $article['go'] : ( ! empty( $article['summary'] ) ? $article['summary'] : $article['link'] );
+		?>
 		<li class="article-item">
 			<span class="a-index"><?php echo (int) ( $ai + 1 ); ?></span>
-			<a href="<?php echo esc_url( $article['link'] ); ?>" target="_blank" rel="noopener noreferrer nofollow"
+			<a href="<?php echo esc_url( $article_url ); ?>" target="_blank" rel="noopener noreferrer nofollow"
 				title="<?php echo esc_attr( $article['title'] ); ?>">
 				<span class="a-title"><?php echo esc_html( $article['title'] ); ?></span>
 			</a>
