@@ -30,18 +30,9 @@ jobs:
       - name: 组装插件目录
         run: |
           mkdir -p build/rssok
-          rsync -a \
-            --exclude '.git' \
-            --exclude '.github' \
-            --exclude 'docs' \
-            --exclude 'build' \
-            --exclude '.gitignore' \
-            --exclude '.gitattributes' \
-            --exclude '.gitkeep' \
-            --exclude 'README.md' \
-            --exclude 'CHANGELOG.md' \
-            --exclude '*.zip' \
-            ./ build/rssok/
+          cp -R includes views assets languages rssok.php uninstall.php readme.txt LICENSE build/rssok/
+          rm -f build/rssok/languages/.gitkeep
+          find build/rssok -maxdepth 2 -type f | sort
 
       - name: 生成 zip
         run: |
