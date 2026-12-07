@@ -133,11 +133,12 @@ final class Admin {
 			return;
 		}
 
-		$username  = Settings::username();
-		$entry_url = Front::entry_url();
-		$site_url  = Plugin::site_url();
-		$stats     = Feed::stats();
-		$message   = isset( $_GET['rssok_msg'] ) ? sanitize_key( wp_unslash( $_GET['rssok_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$username   = Settings::username();
+		$entry_url  = Front::entry_url();
+		$site_url   = Plugin::site_url();
+		$github_url = Plugin::github_url();
+		$stats      = Feed::stats();
+		$message    = isset( $_GET['rssok_msg'] ) ? sanitize_key( wp_unslash( $_GET['rssok_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		$msg_map = array(
 			'saved'   => array( 'success', __( '设置已保存。', 'rssok' ) ),
@@ -166,7 +167,9 @@ final class Admin {
 					?>
 				</p>
 				<p style="margin:0;font-size:13px;">
-					<a href="<?php echo esc_url( $site_url . '/favorites' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '公开收藏夹', 'rssok' ); ?></a>
+					<a href="<?php echo esc_url( $github_url ); ?>" target="_blank" rel="noopener noreferrer">GitHub</a>
+					丨<a href="<?php echo esc_url( $github_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '查看详细教程', 'rssok' ); ?></a>
+					丨<a href="<?php echo esc_url( $site_url . '/favorites' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '公开收藏夹', 'rssok' ); ?></a>
 					丨<a href="<?php echo esc_url( $site_url . '/user?tab=profile' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '设置用户名', 'rssok' ); ?></a>
 					丨<a href="<?php echo esc_url( $entry_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '查看前台', 'rssok' ); ?></a>
 				</p>

@@ -17,6 +17,12 @@ final class Plugin {
 	 */
 	const SITE = 'https://rss.xxmd.com';
 
+	/**
+	 * 插件仓库地址（使用教程、更新日志、问题反馈都在这里）。
+	 * 可用 rssok_github_url 过滤器改写，便于二次分发。
+	 */
+	const GITHUB = 'https://github.com/codesbuff/rssok-wordpress';
+
 	/** 记录已安装版本，用于升级时刷新路由 */
 	const VERSION_OPTION = 'rssok_version';
 
@@ -54,6 +60,15 @@ final class Plugin {
 		$site = apply_filters( 'rssok_site_url', $site );
 
 		return untrailingslashit( (string) $site );
+	}
+
+	/**
+	 * 插件仓库地址。
+	 *
+	 * @return string
+	 */
+	public static function github_url() {
+		return untrailingslashit( (string) apply_filters( 'rssok_github_url', self::GITHUB ) );
 	}
 
 	/**

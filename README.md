@@ -1,6 +1,6 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
-[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.2-blue.svg)](CHANGELOG.md)
 [![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
@@ -67,7 +67,7 @@
 | 项目 | 要求 |
 |---|---|
 | WordPress | 7.1 或更高（已在 7.1 上验证） |
-| PHP | 7.4 或更高（推荐 8.1+，已在 7.4 / 8.3 / 8.5 上语法校验） |
+| PHP | 8.0 或更高（已在 8.0 / 8.3 / 8.5 上校验） |
 | 扩展 | SimpleXML（解析 Feed）；GD 可选，装了才会提取图标主色 |
 | 目录权限 | `wp-content/uploads` 可写（缓存写在这里） |
 

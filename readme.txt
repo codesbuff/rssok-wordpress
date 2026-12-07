@@ -1,10 +1,10 @@
 === RSS聚合阅读器 ===
 Contributors: feiyu
 Tags: rss, feed, rssok, reader, aggregator
-Requires at least: 5.8
+Requires at least: 7.1
 Tested up to: 7.1
-Requires PHP: 7.4
-Stable tag: 1.2.1
+Requires PHP: 8.0
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
+= 1.2.2 =
+* 设置页帮助链接改指向插件 GitHub 仓库：新增「GitHub」「查看详细教程」两个入口，教程、更新日志、问题反馈都在仓库里，不再跳转外部文档站；
+* 新增 `rssok_github_url` 过滤器，二次分发时可替换仓库地址。
+
 = 1.2.1 =
 * 移除全部 `@` 错误抑制符，新增 `Files` 安全封装：文件写入/重命名/解码失败时返回明确结果，不再污染错误日志；
 * 卸载改用 `WP_Filesystem`，宿主禁用直连文件系统时自动退回原生调用；
@@ -95,6 +99,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * 内容缓存 6 小时，设置页新增「清空缓存」。
 
 == Upgrade Notice =
+
+= 1.2.2 =
+设置页帮助链接指向 GitHub 仓库，教程与反馈都在仓库里；建议升级。
 
 = 1.2.1 =
 代码清理与打包规范版本，功能不变；建议所有站点升级到最新版。
