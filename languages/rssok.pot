@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the RSSOK package.
 msgid ""
 msgstr ""
-"Project-Id-Version: RSSOK 1.2.2\n"
+"Project-Id-Version: RSSOK 1.3.0\n"
 "Report-Msgid-Bugs-To: https://rss.xxmd.com\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T12:42:59Z\n"
+"POT-Creation-Date: 2026-12-08T08:21:29Z\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: rssok-pot-extractor\n"
 "X-Domain: rssok\n"
@@ -18,15 +18,19 @@ msgstr ""
 msgid "%s 发布"
 msgstr ""
 
-#: views/home.php:152
+#: views/home.php:87
 msgid "%s 个网站"
 msgstr ""
 
-#: includes/class-rssok-admin.php:224
+#: views/latest.php:59
+msgid "按分类筛选"
+msgstr ""
+
+#: includes/class-rssok-admin.php:226
 msgid "保存设置"
 msgstr ""
 
-#: views/home.php:200
+#: views/partials/foot.php:28
 msgid "本站为第三方 RSS 内容聚合页面，内容由原作者创作，本站不承担任何相关法律责任。"
 msgstr ""
 
@@ -38,99 +42,119 @@ msgstr ""
 msgid "查看历史文章"
 msgstr ""
 
-#: includes/class-rssok-admin.php:174
+#: includes/class-rssok-admin.php:175
 msgid "查看前台"
 msgstr ""
 
-#: includes/class-rssok-admin.php:171
+#: includes/class-rssok-admin.php:172
 msgid "查看详细教程"
 msgstr ""
 
-#: views/home.php:127
+#: views/home.php:62
 msgid "当前对接 %s 平台，填写字母或数字即可。"
 msgstr ""
 
-#: includes/class-rssok-front.php:763
+#: includes/class-rssok-front.php:1233
+msgid "第 %d 页"
+msgstr ""
+
+#: includes/class-rssok-front.php:771
 msgid "分类不存在"
 msgstr ""
 
-#: views/home.php:97
+#: views/home.php:32
 msgid "分类快速导航"
 msgstr ""
 
-#: views/home.php:120
+#: views/latest.php:127
+msgid "分页导航"
+msgstr ""
+
+#: views/home.php:55 views/latest.php:37
 msgid "该用户暂未公开收藏，无权访问。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:165
+#: includes/class-rssok-admin.php:166
 msgid "个人中心"
 msgstr ""
 
-#: includes/class-rssok-admin.php:172
+#: includes/class-rssok-admin.php:173
 msgid "公开收藏夹"
 msgstr ""
 
-#: includes/class-rssok-admin.php:205
+#: includes/class-rssok-admin.php:207
 msgid "共 %1$s 个缓存文件，占用 %2$s，最近更新 %3$s，有效期 %4$s 小时。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:145
+#: views/latest.php:51
+msgid "共 %1$s 篇文章，来自 %2$s 个订阅源，按发布时间排序"
+msgstr ""
+
+#: includes/class-rssok-admin.php:146
 msgid "缓存已清空，下次访问会重新抓取内容。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:199
+#: includes/class-rssok-admin.php:201
 msgid "缓存状态"
 msgstr ""
 
-#: views/home.php:176
+#: views/home.php:111
 msgid "加载更多网站"
 msgstr ""
 
-#: views/home.php:175
+#: views/home.php:110
 msgid "加载失败，点击重试"
 msgstr ""
 
-#: views/home.php:174
+#: views/home.php:109
 msgid "加载中…"
 msgstr ""
 
-#: includes/class-rssok-admin.php:193
+#: includes/class-rssok-admin.php:195
 msgid "仅允许英文字母或数字。填写后访问下面地址即可看到聚合阅读页面。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:191
+#: includes/class-rssok-admin.php:193
 msgid "例如：feiyu"
 msgstr ""
 
-#: includes/class-rssok-admin.php:215
+#: includes/class-rssok-admin.php:217
 msgid "目录不可写，缓存不会生效。"
 msgstr ""
 
-#: views/home.php:80
+#: views/partials/head.php:83
 msgid "切换日间 / 夜间模式"
 msgstr ""
 
-#: views/home.php:80
+#: views/partials/head.php:83
 msgid "切换主题"
 msgstr ""
 
-#: includes/class-rssok-admin.php:225
+#: includes/class-rssok-admin.php:227
 msgid "清空缓存"
 msgstr ""
 
-#: includes/class-rssok-front.php:746
+#: includes/class-rssok-front.php:754
 msgid "请求校验失败，请刷新页面后重试。"
+msgstr ""
+
+#: views/latest.php:63
+msgid "全部"
 msgstr ""
 
 #: includes/class-rssok-admin.php:104
 msgid "权限不足。"
 msgstr ""
 
-#: includes/class-rssok-front.php:752
+#: views/latest.php:129
+msgid "上一页"
+msgstr ""
+
+#: includes/class-rssok-front.php:760
 msgid "尚未配置用户名"
 msgstr ""
 
-#: views/home.php:122
+#: views/home.php:57 views/latest.php:39
 msgid "尚未配置用户名，请在后台「设置 → RSS聚合阅读器」中填写 RSSOK 平台用户名。"
 msgstr ""
 
@@ -138,59 +162,75 @@ msgstr ""
 msgid "设置"
 msgstr ""
 
-#: includes/class-rssok-admin.php:144
+#: includes/class-rssok-admin.php:145
 msgid "设置已保存。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:173
+#: includes/class-rssok-admin.php:174
 msgid "设置用户名"
 msgstr ""
 
-#: views/home.php:119
+#: views/home.php:54 views/latest.php:36
 msgid "收藏夹暂未公开"
 msgstr ""
 
-#: views/home.php:71
+#: views/partials/head.php:69
 msgid "首页"
 msgstr ""
 
-#: includes/class-rssok-feed.php:410 includes/class-rssok-feed.php:433
+#: includes/class-rssok-feed.php:418 includes/class-rssok-feed.php:441
 msgid "未分类"
 msgstr ""
 
-#: views/home.php:134
-msgid "用户名不存在、收藏页未公开，或网络暂时不可用。"
-msgstr ""
-
-#: includes/class-rssok-admin.php:146 includes/class-rssok-settings.php:204
-msgid "用户名只能包含英文字母或数字，不能包含斜杠、空格、中文等字符。"
-msgstr ""
-
-#: views/home.php:133
-msgid "暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。"
-msgstr ""
-
-#: includes/class-rssok-admin.php:149
-msgid "暂无缓存"
-msgstr ""
-
-#: includes/class-rssok-admin.php:164
-msgid "只需填写您在 RSSOK 平台的“用户名”（注意是用户名不是昵称），可在%s查看用户名。"
+#: views/latest.php:145
+msgid "下一页"
 msgstr ""
 
 #: views/home.php:69
+msgid "用户名不存在、收藏页未公开，或网络暂时不可用。"
+msgstr ""
+
+#: includes/class-rssok-admin.php:147 includes/class-rssok-settings.php:204
+msgid "用户名只能包含英文字母或数字，不能包含斜杠、空格、中文等字符。"
+msgstr ""
+
+#: views/home.php:68 views/latest.php:41
+msgid "暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。"
+msgstr ""
+
+#: includes/class-rssok-admin.php:150
+msgid "暂无缓存"
+msgstr ""
+
+#: views/latest.php:77
+msgid "这个分类下暂时还没有文章。"
+msgstr ""
+
+#: includes/class-rssok-admin.php:165
+msgid "只需填写您在 RSSOK 平台的“用户名”（注意是用户名不是昵称），可在%s查看用户名。"
+msgstr ""
+
+#: views/partials/head.php:67
 msgid "主导航"
 msgstr ""
 
-#: views/home.php:193
+#: includes/class-rssok-admin.php:176 views/latest.php:30 views/latest.php:46 views/partials/head.php:77
+msgid "最新文章"
+msgstr ""
+
+#: includes/class-rssok-front.php:1226
+msgid "最新文章 · %s"
+msgstr ""
+
+#: views/partials/foot.php:21
 msgid "Copyright © %1$s %2$s 版权所有"
 msgstr ""
 
-#: views/home.php:64
+#: views/partials/head.php:62
 msgid "RSS 内容聚合阅读"
 msgstr ""
 
-#: includes/class-rssok-admin.php:152 includes/class-rssok-admin.php:50 includes/class-rssok-admin.php:51
+#: includes/class-rssok-admin.php:153 includes/class-rssok-admin.php:50 includes/class-rssok-admin.php:51
 msgid "RSS聚合阅读器"
 msgstr ""
 
@@ -206,6 +246,6 @@ msgstr ""
 msgid "RSS聚合阅读器 需要 PHP 的 simplexml 扩展，请先启用该扩展。"
 msgstr ""
 
-#: includes/class-rssok-admin.php:186
+#: includes/class-rssok-admin.php:188
 msgid "RSSOK 平台用户名"
 msgstr ""

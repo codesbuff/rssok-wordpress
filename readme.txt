@@ -4,7 +4,7 @@ Tags: rss, feed, rssok, reader, aggregator
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
+= 1.3.0 =
+* 新增「最新文章」页 `/rssok/latest`：收藏源的文章按发布时间倒序，每页 10 篇，支持分类筛选与 `‹ 1 2 3 … N ›` 分页；
+* 同一篇文章被多个源收录时按 guid 去重；
+* 新增 `rssok_latest_per_page`、`rssok_latest_max_items` 两个过滤器。
+
 = 1.2.3 =
 * 卡片标题改为直达 `<rssok:go-url>` 跳转页，点开即跳原文，不再先进摘要页；
 * Feed 解析新增 `go` / `summary` 字段，链接只放行 http、https；
@@ -104,6 +109,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * 内容缓存 6 小时，设置页新增「清空缓存」。
 
 == Upgrade Notice =
+
+= 1.3.0 =
+新增「最新文章」页（/rssok/latest），支持分类筛选与分页；升级后自动生效，无需改设置。
 
 = 1.2.3 =
 卡片标题改为直达 go 跳转页；升级后旧缓存自动重抓，无需手动清缓存。

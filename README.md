@@ -1,6 +1,6 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
-[![Version](https://img.shields.io/badge/version-1.2.3-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)](CHANGELOG.md)
 [![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
@@ -27,6 +27,7 @@
 - [安装](#安装)
 - [配置教程（三步）](#配置教程三步)
 - [访问你的聚合页](#访问你的聚合页)
+- [最新文章页](#最新文章页)
 - [缓存与性能](#缓存与性能)
 - [自定义](#自定义)
 - [常见问题](#常见问题)
@@ -54,6 +55,7 @@
 - **零维护**：只填用户名，更新全在平台侧完成，插件不用动
 - **按源聚合**：每个网站一个卡片，卡片内按时间倒序列出最新 10 篇
 - **标题直达原文**：卡片标题走 Feed 里的 `<rssok:go-url>` 跳转页，点开即跳原文，不经过摘要页
+- **最新文章页**：全部收藏源合成一条时间流，分类筛选 + 分页，每页 10 篇
 - **分类分组**：你在平台怎么分类，页面就怎么分组，分类内按最近更新时间排序
 - **图标取色**：自动下载站点图标并提取主色，作为卡片强调色（带并发预热与失败回落）
 - **暗色模式**：跟随系统，也可手动切换，配色单独调过
@@ -124,6 +126,29 @@ wp plugin install rssok-1.2.1.zip --activate
 想让它出现在导航菜单里：外观 → 菜单 → 自定义链接，URL 填 `/rssok`，链接文字随意。
 
 页面是独立渲染的，不套主题模板，所以换主题不会影响它的样子；它会读取站点名称、时区和日期格式。
+
+## 最新文章页
+
+除按源聚合的卡片页，插件还提供一个「全站时间流」页面：把你收藏的**所有订阅源**的文章合成一条列表，按发布时间倒序，每页 10 篇。
+
+- 伪静态正常：`https://你的域名/rssok/latest`
+- 没开伪静态：`https://你的域名/?rssok=latest`
+- 分类筛选：`/rssok/latest?cat=技术`（点页面顶部的分类按钮即可）
+- 翻页：`/rssok/latest?paged=2`，页码形如 `‹ 1 2 3 … N ›`
+
+![最新文章页](docs/images/latest.png)
+
+几点说明：
+
+- 数据就是你自己收藏夹里的那些源，不会去平台抓你没收的站点。
+- 同一篇文章被多个源同时收录时，按 `guid` 去重，列表里只出现一次。
+- 标题点开直接走 RSSOK 的 `go` 跳转页（和卡片页一致），点订阅源名字进源站首页。
+- 每页条数可用 `rssok_latest_per_page` 过滤器改；单页聚合上限是 `rssok_latest_max_items`（默认 3000，收藏源特别多时才需要调）。
+
+```php
+// 每页 20 篇文章
+add_filter( 'rssok_latest_per_page', function () { return 20; } );
+```
 
 ## 缓存与性能
 

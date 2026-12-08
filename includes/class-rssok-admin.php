@@ -137,6 +137,7 @@ final class Admin {
 		$entry_url  = Front::entry_url();
 		$site_url   = Plugin::site_url();
 		$github_url = Plugin::github_url();
+		$latest_url = Front::latest_url();
 		$stats      = Feed::stats();
 		$message    = isset( $_GET['rssok_msg'] ) ? sanitize_key( wp_unslash( $_GET['rssok_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
@@ -172,6 +173,7 @@ final class Admin {
 					丨<a href="<?php echo esc_url( $site_url . '/favorites' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '公开收藏夹', 'rssok' ); ?></a>
 					丨<a href="<?php echo esc_url( $site_url . '/user?tab=profile' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '设置用户名', 'rssok' ); ?></a>
 					丨<a href="<?php echo esc_url( $entry_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '查看前台', 'rssok' ); ?></a>
+					丨<a href="<?php echo esc_url( $latest_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( '最新文章', 'rssok' ); ?></a>
 				</p>
 			</div>
 

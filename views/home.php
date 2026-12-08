@@ -22,76 +22,11 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+$nav_current = 'home';
+
+include RSSOK_PATH . 'views/partials/head.php';
 ?>
-<!doctype html>
-<html <?php language_attributes(); ?> data-mode="light">
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title><?php echo esc_html( $page_title ); ?></title>
-	<?php if ( ! empty( $meta['description'] ) ) : ?>
-	<meta name="description" content="<?php echo esc_attr( $meta['description'] ); ?>">
-	<?php endif; ?>
-	<meta name="theme-color" content="#f14d42">
-	<link rel="icon" href="<?php echo esc_url( $favicon ); ?>">
-	<?php if ( $has_config ) : ?>
-	<link rel="preconnect" href="<?php echo esc_url( \RSSOK\Plugin::site_url() ); ?>" crossorigin>
-	<?php endif; ?>
-	<link rel="stylesheet" href="<?php echo esc_url( $asset_base . '/style.css?ver=' . $style_ver ); ?>">
-	<script>
-		(function () {
-			try {
-				var saved = localStorage.getItem('site-mode');
-				if (saved === 'light' || saved === 'dark') {
-					document.documentElement.dataset.mode = saved;
-				}
-			} catch (err) {}
-		})();
-	</script>
-</head>
-<body class="site">
-<header class="topbar">
-	<div class="topbar-inner">
-		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<span class="brand-ico-wrap">
-				<span class="brand-ico-fallback"><?php echo esc_html( \RSSOK\Front::initial( $site_name ) ); ?></span>
-				<img class="brand-ico" src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $site_name ); ?>"
-					width="40" height="40" decoding="async">
-			</span>
-			<div>
-				<div class="brand-name"><?php echo esc_html( $site_name ); ?></div>
-				<div class="brand-ver">
-					<span class="update-time"><?php echo esc_html__( 'RSS 内容聚合阅读', 'rssok' ); ?></span>
-				</div>
-			</div>
-		</a>
-
-		<nav class="topbar-nav" aria-label="<?php echo esc_attr__( '主导航', 'rssok' ); ?>">
-			<a class="topbar-nav-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-				<i aria-hidden="true"></i><?php echo esc_html__( '首页', 'rssok' ); ?>
-			</a>
-			<a class="topbar-nav-link is-current" href="<?php echo esc_url( $entry_url ); ?>" aria-current="page">
-				<i aria-hidden="true"></i>RSSOK
-			</a>
-		</nav>
-
-		<div class="topbar-tools">
-			<button type="button" class="theme-toggle" id="modeToggle"
-					title="<?php echo esc_attr__( '切换日间 / 夜间模式', 'rssok' ); ?>" aria-label="<?php echo esc_attr__( '切换主题', 'rssok' ); ?>">
-				<svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-					<circle cx="12" cy="12" r="4"/>
-					<path d="M12 2v2"/><path d="M12 20v2"/>
-					<path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/>
-					<path d="M2 12h2"/><path d="M20 12h2"/>
-					<path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>
-				</svg>
-				<svg class="fi i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-					<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>
-				</svg>
-			</button>
-		</div>
-	</div>
-</header>
 
 <?php if ( ! empty( $categories ) ) : ?>
 <nav class="catnav" aria-label="<?php echo esc_attr__( '分类快速导航', 'rssok' ); ?>">
@@ -183,24 +118,4 @@ defined( 'ABSPATH' ) || exit;
 	<?php endif; ?>
 </main>
 
-<footer class="footer">
-	<div class="container">
-		<p class="copyright-row">
-			<span>
-				<?php
-				printf(
-					/* translators: 1: 年份, 2: 站点名称 */
-					esc_html__( 'Copyright © %1$s %2$s 版权所有', 'rssok' ),
-					esc_html( wp_date( 'Y' ) ),
-					esc_html( $site_name )
-				);
-				?>
-			</span>
-		</p>
-		<p class="disclaimer"><?php echo esc_html__( '本站为第三方 RSS 内容聚合页面，内容由原作者创作，本站不承担任何相关法律责任。', 'rssok' ); ?></p>
-	</div>
-</footer>
-
-<script src="<?php echo esc_url( $asset_base . '/rssok.js?ver=' . $script_ver ); ?>"></script>
-</body>
-</html>
+<?php include RSSOK_PATH . 'views/partials/foot.php'; ?>

@@ -17,6 +17,12 @@ final class Front {
 	/** 路由别名 */
 	const SLUG = 'rssok';
 
+	/** 最新文章页别名（/rssok/latest） */
+	const LATEST = 'latest';
+
+	/** 最新文章页每页条数 */
+	const LATEST_PER_PAGE = 10;
+
 	/** 每个分类初始展示的卡片数 */
 	const PER_PAGE = 6;
 
@@ -46,6 +52,8 @@ final class Front {
 	public static function register_rules() {
 		add_rewrite_rule( '^' . self::SLUG . '/?$', 'index.php?' . self::QUERY_VAR . '=1', 'top' );
 		add_rewrite_rule( '^index\.php/' . self::SLUG . '/?$', 'index.php?' . self::QUERY_VAR . '=1', 'top' );
+		add_rewrite_rule( '^' . self::SLUG . '/' . self::LATEST . '/?$', 'index.php?' . self::QUERY_VAR . '=' . self::LATEST, 'top' );
+		add_rewrite_rule( '^index\.php/' . self::SLUG . '/' . self::LATEST . '/?$', 'index.php?' . self::QUERY_VAR . '=' . self::LATEST, 'top' );
 	}
 
 	/**
@@ -823,49 +831,218 @@ final class Front {
 	}
 
 	/**
-	 * 判断当前请求是否为前台聚合页。
+	 * 判断当前请求对应哪个前台页面。
 	 *
-	 * @return bool
+	 * @return string home | latest | ''（不是插件页面）
 	 */
-	public static function is_route_request() {
+	public static function current_view() {
 		if ( is_admin() || wp_doing_ajax() ) {
-			return false;
+			return '';
 		}
 
 		if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
-			return false;
+			return '';
 		}
 
 		if ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) {
-			return false;
+			return '';
 		}
 
-		// ?rssok 参数入口（伪静态未开启时同样可用）：只认首页与 /rssok，不劫持站内其他页面。
+		$var = (string) get_query_var( self::QUERY_VAR );
+
+		if ( '' !== $var ) {
+			return self::LATEST === $var ? self::LATEST : 'home';
+		}
+
+		// ?rssok 参数入口（伪静态未开启时同样可用）：只认首页、/rssok 与 /rssok/latest，不劫持站内其他页面。
 		if ( isset( $_GET['rssok'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$param_path = self::current_path();
+			$allowed    = array( '', self::SLUG, self::SLUG . '/' . self::LATEST );
 
-			if ( '' === $param_path ) {
-				return is_home() || is_front_page();
+			if ( ! in_array( $param_path, $allowed, true ) ) {
+				return '';
 			}
 
-			if ( self::SLUG !== $param_path ) {
-				return false;
+			if ( '' === $param_path && ! ( is_home() || is_front_page() ) ) {
+				return '';
 			}
-		}
 
-		if ( get_query_var( self::QUERY_VAR ) ) {
-			return true;
+			$param = sanitize_key( wp_unslash( (string) $_GET['rssok'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+			return self::LATEST === $param ? self::LATEST : 'home';
 		}
 
 		$path = self::current_path();
 
 		if ( '' === $path ) {
-			return false;
+			return '';
+		}
+
+		if ( self::SLUG . '/' . self::LATEST === $path ) {
+			return self::LATEST;
 		}
 
 		$segments = explode( '/', $path );
 
-		return self::SLUG === end( $segments );
+		return self::SLUG === end( $segments ) ? 'home' : '';
+	}
+
+	/**
+	 * 判断当前请求是否为插件前台页面。
+	 *
+	 * @return bool
+	 */
+	public static function is_route_request() {
+		return '' !== self::current_view();
+	}
+
+	/**
+	 * 最新文章页地址。
+	 *
+	 * @param array $args 查询参数（cat / paged，空值自动省略）。
+	 * @return string
+	 */
+	public static function latest_url( $args = array() ) {
+		$url = self::is_pretty_permalink()
+			? home_url( '/' . self::SLUG . '/' . self::LATEST )
+			: add_query_arg( 'rssok', self::LATEST, home_url( '/' ) );
+
+		$args = array_filter(
+			(array) $args,
+			static function ( $value ) {
+				return null !== $value && '' !== $value;
+			}
+		);
+
+		// 第一页用干净地址，避免同一内容两个 URL。
+		if ( isset( $args['paged'] ) && 1 === (int) $args['paged'] ) {
+			unset( $args['paged'] );
+		}
+
+		return empty( $args ) ? $url : add_query_arg( $args, $url );
+	}
+
+	/**
+	 * 按名称取配色板里的颜色（分类色、兜底色）。
+	 *
+	 * @param string $key 名称。
+	 * @return string
+	 */
+	public static function palette_color( $key ) {
+		$palette = self::PALETTE;
+
+		return $palette[ abs( crc32( (string) $key ) ) % count( $palette ) ];
+	}
+
+	/**
+	 * 分页按钮序列（超出范围用 null 表示省略号）。
+	 *
+	 * @param int $page  当前页。
+	 * @param int $pages 总页数。
+	 * @return array
+	 */
+	private static function pager_numbers( $page, $pages ) {
+		$pages = max( 0, (int) $pages );
+
+		if ( $pages <= 0 ) {
+			return array();
+		}
+
+		if ( $pages <= 7 ) {
+			return range( 1, $pages );
+		}
+
+		$out   = array( 1 );
+		$start = max( 2, $page - 2 );
+		$end   = min( $pages - 1, $page + 2 );
+
+		if ( $start > 2 ) {
+			$out[] = null;
+		}
+
+		for ( $i = $start; $i <= $end; $i++ ) {
+			$out[] = $i;
+		}
+
+		if ( $end < $pages - 1 ) {
+			$out[] = null;
+		}
+
+		$out[] = $pages;
+
+		return $out;
+	}
+
+	/**
+	 * 汇总「用户收藏的各订阅源」里的全部文章，按发布时间倒序。
+	 *
+	 * 只聚合用户自己收藏夹里的源，不去平台抓别的站点。
+	 *
+	 * @param array $data Feed 数据。
+	 * @return array 文章列表（每项含 article / feed / category）。
+	 */
+	private static function latest_items( $data ) {
+		$items = array();
+		$seen  = array();
+
+		foreach ( (array) $data['categories'] as $cat_name => $cat ) {
+			foreach ( (array) $cat['feeds'] as $feed ) {
+				foreach ( (array) $feed['articles'] as $article ) {
+					// 同一篇文章可能被多个收藏源同时收录：按 guid / 跳转地址去重，只留一条。
+					$key = '';
+
+					foreach ( array( 'guid', 'go', 'summary', 'link' ) as $field ) {
+						if ( ! empty( $article[ $field ] ) ) {
+							$key = $field . '|' . $article[ $field ];
+							break;
+						}
+					}
+
+					if ( '' === $key ) {
+						$key = 'title|' . $article['title'] . '|' . $cat_name;
+					}
+
+					if ( isset( $seen[ $key ] ) ) {
+						continue;
+					}
+
+					$seen[ $key ] = true;
+
+					$items[] = array(
+						'article'  => $article,
+						'feed'     => array(
+							'name'    => isset( $feed['name'] ) ? $feed['name'] : '',
+							'icon'    => isset( $feed['icon'] ) ? $feed['icon'] : '',
+							'history' => isset( $feed['history'] ) ? $feed['history'] : '',
+						),
+						'category' => $cat_name,
+					);
+				}
+			}
+		}
+
+		usort(
+			$items,
+			static function ( $a, $b ) {
+				$ta = (int) $a['article']['timestamp'];
+				$tb = (int) $b['article']['timestamp'];
+
+				if ( $ta === $tb ) {
+					return strcmp( (string) $a['article']['title'], (string) $b['article']['title'] );
+				}
+
+				return $tb <=> $ta;
+			}
+		);
+
+		// 极端情况下（收藏了几百个源）避免把内存打满，可用过滤器调整上限。
+		$max = (int) apply_filters( 'rssok_latest_max_items', 3000 );
+
+		if ( $max > 0 && count( $items ) > $max ) {
+			$items = array_slice( $items, 0, $max );
+		}
+
+		return $items;
 	}
 
 	/**
@@ -947,6 +1124,7 @@ final class Front {
 		$plugin_base = untrailingslashit( RSSOK_URL );
 		$asset_base  = $plugin_base . '/assets';
 		$entry_url   = self::entry_url();
+		$latest_url  = self::latest_url();
 
 		// 站点图标由用户自行上传（外观 → 自定义 → 站点图标），插件自带的只做兜底。
 		$site_icon = get_site_icon_url( 180 );
@@ -955,9 +1133,19 @@ final class Front {
 
 		$meta       = $data['meta'];
 		$categories = $data['categories'];
-		$page_title = '' !== $meta['title'] ? $meta['title'] : $site_name . ' · RSSOK';
 		$palette    = self::PALETTE;
 		$per_page   = max( 1, (int) apply_filters( 'rssok_per_page', self::PER_PAGE ) );
+
+		// 静态资源按文件修改时间做版本号，改动后自动失效浏览器缓存。
+		$style_ver  = self::asset_version( 'assets/style.css' );
+		$script_ver = self::asset_version( 'assets/rssok.js' );
+
+		if ( self::LATEST === self::current_view() ) {
+			self::render_latest( $data );
+			return;
+		}
+
+		$page_title = '' !== $meta['title'] ? $meta['title'] : $site_name . ' · RSSOK';
 
 		// 首屏图标一次性并发预热，避免逐张串行下载把首屏拖到几秒。
 		$icons = array();
@@ -972,10 +1160,103 @@ final class Front {
 
 		self::warm_icon_colors( $icons );
 
-		// 静态资源按文件修改时间做版本号，改动后自动失效浏览器缓存。
-		$style_ver  = self::asset_version( 'assets/style.css' );
-		$script_ver = self::asset_version( 'assets/rssok.js' );
-
 		include RSSOK_PATH . 'views/home.php';
+	}
+
+	/**
+	 * 渲染「最新文章」页：全部订阅源文章按时间倒序，分类筛选 + 分页。
+	 *
+	 * @param array $data Feed 数据。
+	 */
+	private static function render_latest( $data ) {
+		$items_all  = self::latest_items( $data );
+		$cat_counts = array();
+		$feed_total = 0;
+
+		foreach ( (array) $data['categories'] as $cat_name => $cat ) {
+			$count     = 0;
+			$feed_total += count( (array) $cat['feeds'] );
+
+			foreach ( (array) $cat['feeds'] as $feed ) {
+				$count += count( (array) $feed['articles'] );
+			}
+
+			if ( $count > 0 ) {
+				$cat_counts[ (string) $cat_name ] = $count;
+			}
+		}
+
+		// 分类参数只接受真实存在的分类名，其余情况一律当「全部」。
+		$active_cat = isset( $_GET['cat'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		if ( '' !== $active_cat && ! isset( $cat_counts[ $active_cat ] ) ) {
+			$active_cat = '';
+		}
+
+		if ( '' === $active_cat ) {
+			$items = $items_all;
+		} else {
+			$items = array_values(
+				array_filter(
+					$items_all,
+					static function ( $item ) use ( $active_cat ) {
+						return $active_cat === $item['category'];
+					}
+				)
+			);
+
+			// 计数按分类统计的是全量，筛选后需重算总数。
+			$cat_counts[ $active_cat ] = count( $items );
+		}
+
+		$total_items = count( $items );
+		$per_page    = max( 1, (int) apply_filters( 'rssok_latest_per_page', self::LATEST_PER_PAGE ) );
+		$pages       = max( 1, (int) ceil( $total_items / $per_page ) );
+		$page        = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page        = min( $page, $pages );
+
+		$items = array_slice( $items, ( $page - 1 ) * $per_page, $per_page );
+		$pager = self::pager_numbers( $page, $pages );
+
+		$site_name = trim( wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) );
+		$site_name = '' !== $site_name ? $site_name : 'RSS聚合阅读器';
+
+		$page_title = sprintf(
+			/* translators: %s: 站点名称 */
+			__( '最新文章 · %s', 'rssok' ),
+			$site_name
+		);
+
+		if ( $total_items > 0 && $page > 1 ) {
+			$page_title .= ' · ' . sprintf(
+				/* translators: %d: 页码 */
+				__( '第 %d 页', 'rssok' ),
+				$page
+			);
+		}
+
+		$plugin_base = untrailingslashit( RSSOK_URL );
+		$asset_base  = $plugin_base . '/assets';
+		$entry_url   = self::entry_url();
+		$latest_url  = self::latest_url();
+
+		$site_icon = get_site_icon_url( 180 );
+		$favicon   = $site_icon ? $site_icon : $asset_base . '/favicon.ico';
+		$logo      = $site_icon ? $site_icon : $asset_base . '/logo.png';
+
+		$meta       = $data['meta'];
+		$categories = $data['categories'];
+
+		// 分类色按出现顺序取配色板，保证彼此不撞色（用哈希容易出现两个分类同色）。
+		$cat_colors = array();
+		$color_i    = 0;
+		$palette    = self::PALETTE;
+
+		foreach ( array_keys( $cat_counts ) as $cat_key ) {
+			$cat_colors[ $cat_key ] = $palette[ $color_i % count( $palette ) ];
+			++$color_i;
+		}
+
+		include RSSOK_PATH . 'views/latest.php';
 	}
 }

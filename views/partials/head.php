@@ -1,0 +1,97 @@
+<?php
+/**
+ * 页面头部：文档头 + 顶栏（聚合页与最新文章页共用）。
+ *
+ * @package RSSOK
+ *
+ * @var string $page_title  页面标题
+ * @var array  $meta        Feed 元信息
+ * @var string $favicon     站点图标
+ * @var string $logo        站点 Logo
+ * @var bool   $has_config  是否已填写用户名
+ * @var string $asset_base  静态资源地址
+ * @var string $style_ver   样式表版本号
+ * @var string $site_name   站点名称
+ * @var string $entry_url   聚合页地址
+ * @var string $latest_url  最新文章页地址
+ * @var string $nav_current 当前页标识：home | latest
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$nav_current = isset( $nav_current ) ? (string) $nav_current : 'home';
+?>
+<!doctype html>
+<html <?php language_attributes(); ?> data-mode="light">
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title><?php echo esc_html( $page_title ); ?></title>
+	<?php if ( ! empty( $meta['description'] ) ) : ?>
+	<meta name="description" content="<?php echo esc_attr( $meta['description'] ); ?>">
+	<?php endif; ?>
+	<meta name="theme-color" content="#f14d42">
+	<link rel="icon" href="<?php echo esc_url( $favicon ); ?>">
+	<?php if ( $has_config ) : ?>
+	<link rel="preconnect" href="<?php echo esc_url( \RSSOK\Plugin::site_url() ); ?>" crossorigin>
+	<?php endif; ?>
+	<link rel="stylesheet" href="<?php echo esc_url( $asset_base . '/style.css?ver=' . $style_ver ); ?>">
+	<script>
+		(function () {
+			try {
+				var saved = localStorage.getItem('site-mode');
+				if (saved === 'light' || saved === 'dark') {
+					document.documentElement.dataset.mode = saved;
+				}
+			} catch (err) {}
+		})();
+	</script>
+</head>
+<body class="site">
+<header class="topbar">
+	<div class="topbar-inner">
+		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<span class="brand-ico-wrap">
+				<span class="brand-ico-fallback"><?php echo esc_html( \RSSOK\Front::initial( $site_name ) ); ?></span>
+				<img class="brand-ico" src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $site_name ); ?>"
+					width="40" height="40" decoding="async">
+			</span>
+			<div>
+				<div class="brand-name"><?php echo esc_html( $site_name ); ?></div>
+				<div class="brand-ver">
+					<span class="update-time"><?php echo esc_html__( 'RSS 内容聚合阅读', 'rssok' ); ?></span>
+				</div>
+			</div>
+		</a>
+
+		<nav class="topbar-nav" aria-label="<?php echo esc_attr__( '主导航', 'rssok' ); ?>">
+			<a class="topbar-nav-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<i aria-hidden="true"></i><?php echo esc_html__( '首页', 'rssok' ); ?>
+			</a>
+			<a class="topbar-nav-link<?php echo 'home' === $nav_current ? ' is-current' : ''; ?>"
+				href="<?php echo esc_url( $entry_url ); ?>"<?php echo 'home' === $nav_current ? ' aria-current="page"' : ''; ?>>
+				<i aria-hidden="true"></i>RSSOK
+			</a>
+			<a class="topbar-nav-link<?php echo 'latest' === $nav_current ? ' is-current' : ''; ?>"
+				href="<?php echo esc_url( $latest_url ); ?>"<?php echo 'latest' === $nav_current ? ' aria-current="page"' : ''; ?>>
+				<i aria-hidden="true"></i><?php echo esc_html__( '最新文章', 'rssok' ); ?>
+			</a>
+		</nav>
+
+		<div class="topbar-tools">
+			<button type="button" class="theme-toggle" id="modeToggle"
+					title="<?php echo esc_attr__( '切换日间 / 夜间模式', 'rssok' ); ?>" aria-label="<?php echo esc_attr__( '切换主题', 'rssok' ); ?>">
+				<svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<circle cx="12" cy="12" r="4"/>
+					<path d="M12 2v2"/><path d="M12 20v2"/>
+					<path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/>
+					<path d="M2 12h2"/><path d="M20 12h2"/>
+					<path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>
+				</svg>
+				<svg class="fi i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>
+				</svg>
+			</button>
+		</div>
+	</div>
+</header>
