@@ -984,9 +984,12 @@ final class Front {
 	private static function latest_items( $data ) {
 		$items = array();
 		$seen  = array();
+		$twins = array();
 
 		foreach ( (array) $data['categories'] as $cat_name => $cat ) {
 			foreach ( (array) $cat['feeds'] as $feed ) {
+				$feed_id = isset( $feed['id'] ) ? (string) $feed['id'] : '';
+
 				foreach ( (array) $feed['articles'] as $article ) {
 					// 同一篇文章可能被多个收藏源同时收录：按 guid / 跳转地址去重，只留一条。
 					$key = '';
@@ -1006,14 +1009,27 @@ final class Front {
 						continue;
 					}
 
+					// 同一订阅源里偶尔会重复收录同一篇稿子（guid 不同但标题、摘要一致），只留最新一条。
+					$twin = md5( $feed_id . '|' . $article['title'] . '|' . ( isset( $article['description'] ) ? $article['description'] : '' ) );
+
+					if ( '' !== $feed_id && isset( $twins[ $twin ] ) ) {
+						continue;
+					}
+
 					$seen[ $key ] = true;
+
+					if ( '' !== $feed_id ) {
+						$twins[ $twin ] = true;
+					}
 
 					$items[] = array(
 						'article'  => $article,
 						'feed'     => array(
-							'name'    => isset( $feed['name'] ) ? $feed['name'] : '',
-							'icon'    => isset( $feed['icon'] ) ? $feed['icon'] : '',
-							'history' => isset( $feed['history'] ) ? $feed['history'] : '',
+							'id'         => $feed_id,
+							'name'       => isset( $feed['name'] ) ? $feed['name'] : '',
+							'icon'       => isset( $feed['icon'] ) ? $feed['icon'] : '',
+							'history'    => isset( $feed['history'] ) ? $feed['history'] : '',
+							'screenshot' => isset( $feed['screenshot'] ) ? $feed['screenshot'] : '',
 						),
 						'category' => $cat_name,
 					);
@@ -1173,18 +1189,17 @@ final class Front {
 		$cat_counts = array();
 		$feed_total = 0;
 
-		foreach ( (array) $data['categories'] as $cat_name => $cat ) {
-			$count     = 0;
-			$feed_total += count( (array) $cat['feeds'] );
-
-			foreach ( (array) $cat['feeds'] as $feed ) {
-				$count += count( (array) $feed['articles'] );
-			}
-
-			if ( $count > 0 ) {
-				$cat_counts[ (string) $cat_name ] = $count;
-			}
+		// 分类计数按去重后的文章数统计，保证筛选条的角标与列表条数一致。
+		foreach ( $items_all as $item ) {
+			$cat_counts[ $item['category'] ] = isset( $cat_counts[ $item['category'] ] ) ? $cat_counts[ $item['category'] ] + 1 : 1;
 		}
+
+		foreach ( (array) $data['categories'] as $cat ) {
+			$feed_total += count( (array) $cat['feeds'] );
+		}
+
+		// 分类按文章数从多到少排列，和筛选条的观感保持一致。
+		arsort( $cat_counts );
 
 		// 分类参数只接受真实存在的分类名，其余情况一律当「全部」。
 		$active_cat = isset( $_GET['cat'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -1246,6 +1261,7 @@ final class Front {
 
 		$meta       = $data['meta'];
 		$categories = $data['categories'];
+		$has_config = '' !== Settings::username();
 
 		// 分类色按出现顺序取配色板，保证彼此不撞色（用哈希容易出现两个分类同色）。
 		$cat_colors = array();

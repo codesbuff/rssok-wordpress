@@ -62,8 +62,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 == Changelog ==
 
 = 1.3.0 =
-* 新增「最新文章」页 `/rssok/latest`：收藏源的文章按发布时间倒序，每页 10 篇，支持分类筛选与 `‹ 1 2 3 … N ›` 分页；
-* 同一篇文章被多个源收录时按 guid 去重；
+* 新增「最新文章」页 `/rssok/latest`：只聚合你自己收藏源的文章，按发布时间倒序，每页 10 篇，支持分类筛选与 `‹ 1 2 3 … N ›` 分页；
+* 版式与 Typecho 版一致：大标题、篇数胶囊、分类筛选条、摘要截断、「摘要」按钮、页码与「第 x–y 篇 / 共 N 篇」统计；
+* 同一篇文章被多个源收录时按 guid 去重；同一个源重复收录同一篇稿子（guid 不同、标题与摘要相同）也只留一条，分类角标同步去重后计数；
+* 顶栏新增 GitHub 图标按钮（`noopener noreferrer nofollow`），页脚补「由 RSSOK！提供技术支持。」并链接平台首页；
 * 新增 `rssok_latest_per_page`、`rssok_latest_max_items` 两个过滤器。
 
 = 1.2.3 =

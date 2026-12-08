@@ -25,7 +25,15 @@ defined( 'ABSPATH' ) || exit;
 				?>
 			</span>
 		</p>
-		<p class="disclaimer"><?php echo esc_html__( '本站为第三方 RSS 内容聚合页面，内容由原作者创作，本站不承担任何相关法律责任。', 'rssok' ); ?></p>
+		<p class="disclaimer">
+			<?php echo esc_html__( '本站为第三方 RSS 内容聚合页面，内容由原作者创作，本站不承担任何相关法律责任。', 'rssok' ); ?><span class="disclaimer-sep">丨</span><?php
+			printf(
+				/* translators: %s: 技术支持方（RSSOK！，带超链接） */
+				esc_html__( '由%s提供技术支持。', 'rssok' ),
+				'<a class="powered-link" href="' . esc_url( \RSSOK\Plugin::site_url() . '/' ) . '" target="_blank" rel="noopener noreferrer nofollow">RSSOK！</a>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 链接标签内部已做转义。
+			);
+			?>
+		</p>
 	</div>
 </footer>
 

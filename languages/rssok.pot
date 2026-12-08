@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T08:21:29Z\n"
+"POT-Creation-Date: 2026-12-08T08:34:17Z\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: rssok-pot-extractor\n"
 "X-Domain: rssok\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "%s 个网站"
 msgstr ""
 
-#: views/latest.php:59
+#: views/latest.php:70
 msgid "按分类筛选"
 msgstr ""
 
@@ -30,7 +30,7 @@ msgstr ""
 msgid "保存设置"
 msgstr ""
 
-#: views/partials/foot.php:28
+#: views/partials/foot.php:29
 msgid "本站为第三方 RSS 内容聚合页面，内容由原作者创作，本站不承担任何相关法律责任。"
 msgstr ""
 
@@ -46,6 +46,10 @@ msgstr ""
 msgid "查看前台"
 msgstr ""
 
+#: views/latest.php:89
+msgid "查看全部文章"
+msgstr ""
+
 #: includes/class-rssok-admin.php:172
 msgid "查看详细教程"
 msgstr ""
@@ -54,7 +58,11 @@ msgstr ""
 msgid "当前对接 %s 平台，填写字母或数字即可。"
 msgstr ""
 
-#: includes/class-rssok-front.php:1233
+#: views/latest.php:186
+msgid "第 %1$s–%2$s 篇 / 共 %3$s 篇"
+msgstr ""
+
+#: includes/class-rssok-front.php:1248
 msgid "第 %d 页"
 msgstr ""
 
@@ -66,11 +74,11 @@ msgstr ""
 msgid "分类快速导航"
 msgstr ""
 
-#: views/latest.php:127
+#: views/latest.php:158
 msgid "分页导航"
 msgstr ""
 
-#: views/home.php:55 views/latest.php:37
+#: views/home.php:55 views/latest.php:60
 msgid "该用户暂未公开收藏，无权访问。"
 msgstr ""
 
@@ -84,10 +92,6 @@ msgstr ""
 
 #: includes/class-rssok-admin.php:207
 msgid "共 %1$s 个缓存文件，占用 %2$s，最近更新 %3$s，有效期 %4$s 小时。"
-msgstr ""
-
-#: views/latest.php:51
-msgid "共 %1$s 篇文章，来自 %2$s 个订阅源，按发布时间排序"
 msgstr ""
 
 #: includes/class-rssok-admin.php:146
@@ -114,6 +118,10 @@ msgstr ""
 msgid "仅允许英文字母或数字。填写后访问下面地址即可看到聚合阅读页面。"
 msgstr ""
 
+#: views/latest.php:45
+msgid "来自 %s 个收藏订阅源"
+msgstr ""
+
 #: includes/class-rssok-admin.php:193
 msgid "例如：feiyu"
 msgstr ""
@@ -122,11 +130,15 @@ msgstr ""
 msgid "目录不可写，缓存不会生效。"
 msgstr ""
 
-#: views/partials/head.php:83
+#: views/latest.php:39
+msgid "篇"
+msgstr ""
+
+#: views/partials/head.php:91
 msgid "切换日间 / 夜间模式"
 msgstr ""
 
-#: views/partials/head.php:83
+#: views/partials/head.php:91
 msgid "切换主题"
 msgstr ""
 
@@ -138,7 +150,7 @@ msgstr ""
 msgid "请求校验失败，请刷新页面后重试。"
 msgstr ""
 
-#: views/latest.php:63
+#: views/latest.php:73
 msgid "全部"
 msgstr ""
 
@@ -146,7 +158,7 @@ msgstr ""
 msgid "权限不足。"
 msgstr ""
 
-#: views/latest.php:129
+#: views/latest.php:160
 msgid "上一页"
 msgstr ""
 
@@ -154,7 +166,7 @@ msgstr ""
 msgid "尚未配置用户名"
 msgstr ""
 
-#: views/home.php:57 views/latest.php:39
+#: views/home.php:57 views/latest.php:62
 msgid "尚未配置用户名，请在后台「设置 → RSS聚合阅读器」中填写 RSSOK 平台用户名。"
 msgstr ""
 
@@ -170,7 +182,7 @@ msgstr ""
 msgid "设置用户名"
 msgstr ""
 
-#: views/home.php:54 views/latest.php:36
+#: views/home.php:54 views/latest.php:59
 msgid "收藏夹暂未公开"
 msgstr ""
 
@@ -178,12 +190,24 @@ msgstr ""
 msgid "首页"
 msgstr ""
 
+#: views/latest.php:63
+msgid "填写后即可按发布时间浏览全部文章"
+msgstr ""
+
 #: includes/class-rssok-feed.php:418 includes/class-rssok-feed.php:441
 msgid "未分类"
 msgstr ""
 
-#: views/latest.php:145
+#: views/latest.php:36
+msgid "文章"
+msgstr ""
+
+#: views/latest.php:176
 msgid "下一页"
+msgstr ""
+
+#: views/latest.php:66
+msgid "用户名不存在、收藏页未公开，或网络暂时不可用"
 msgstr ""
 
 #: views/home.php:69
@@ -194,7 +218,19 @@ msgstr ""
 msgid "用户名只能包含英文字母或数字，不能包含斜杠、空格、中文等字符。"
 msgstr ""
 
-#: views/home.php:68 views/latest.php:41
+#: views/partials/foot.php:32
+msgid "由%s提供技术支持。"
+msgstr ""
+
+#: views/partials/head.php:85
+msgid "在 GitHub 上查看本插件"
+msgstr ""
+
+#: views/latest.php:130
+msgid "在站内查看摘要"
+msgstr ""
+
+#: views/home.php:68 views/latest.php:65
 msgid "暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。"
 msgstr ""
 
@@ -202,8 +238,12 @@ msgstr ""
 msgid "暂无缓存"
 msgstr ""
 
-#: views/latest.php:77
-msgid "这个分类下暂时还没有文章。"
+#: views/latest.php:130
+msgid "摘要"
+msgstr ""
+
+#: views/latest.php:88
+msgid "这个分类下暂时没有文章。"
 msgstr ""
 
 #: includes/class-rssok-admin.php:165
@@ -214,16 +254,24 @@ msgstr ""
 msgid "主导航"
 msgstr ""
 
-#: includes/class-rssok-admin.php:176 views/latest.php:30 views/latest.php:46 views/partials/head.php:77
+#: views/latest.php:36
+msgid "最新"
+msgstr ""
+
+#: includes/class-rssok-admin.php:176 views/partials/head.php:77
 msgid "最新文章"
 msgstr ""
 
-#: includes/class-rssok-front.php:1226
+#: includes/class-rssok-front.php:1241
 msgid "最新文章 · %s"
 msgstr ""
 
 #: views/partials/foot.php:21
 msgid "Copyright © %1$s %2$s 版权所有"
+msgstr ""
+
+#: views/partials/head.php:84
+msgid "GitHub 仓库"
 msgstr ""
 
 #: views/partials/head.php:62
