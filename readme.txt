@@ -4,7 +4,7 @@ Tags: rss, feed, rssok, reader, aggregator
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ RSSOK reads the public favorites feed of an RSSOK user and renders its subscript
 * With pretty permalinks the entry is `/rssok`; without them it falls back to `/?rssok`.
 * Front-end output does not depend on or get affected by the current theme.
 * Optional attribution links (a GitHub icon button and a "Powered by RSSOK!" footer link) are disabled by default and require an explicit opt-in under Settings → RSSOK.
+* New installations can preview the plugin in one click with the built-in demo user `jiuxiangce`, or by entering that username manually.
 
 == External Services ==
 
@@ -31,6 +32,7 @@ This plugin connects to the RSSOK service to read the public favorites feed of t
 
 * Service: [RSSOK](https://rss.xxmd.com/)
 * What is sent: the site server requests `https://rss.xxmd.com/favorites/{username}/feed.xml` using the configured username. No site URL, user data, or visitor data is included in these server-side requests.
+* Demo data: the public username `jiuxiangce` is provided as an optional testing account using the same feed URL pattern. It is only used if the site owner chooses the demo button or enters that username.
 * Terms of Use: https://rss.xxmd.com/terms
 * Privacy Policy: https://rss.xxmd.com/privacy
 * Disclaimer: https://rss.xxmd.com/disclaimer
@@ -41,10 +43,13 @@ Feed icons and article images referenced by that public feed may be loaded direc
 
 1. Upload the `rssok` folder to `/wp-content/plugins/`, or upload the zip under Plugins → Add New.
 2. Activate "RSSOK".
-3. Go to Settings → RSSOK and enter your RSSOK username (letters or numbers, not a display name).
+3. Go to Settings → RSSOK and enter your RSSOK username (letters or numbers, not a display name). For a quick preview without an account, click "Use demo user jiuxiangce" or enter `jiuxiangce` manually.
 4. Open the front-end URL shown on the settings page.
 
 == FAQ ==
+
+= How can I quickly preview the plugin? =
+Go to Settings → RSSOK and click "Use demo user jiuxiangce", or enter `jiuxiangce` in the username field and save. Then open `/rssok` or `/rssok/latest`. The demo data comes from a public RSSOK favorites feed and can be replaced with your own username at any time. The demo prompt is shown only on the plugin settings page and can be dismissed.
 
 = The page says no username is configured =
 Enter a username on the plugin settings page first.
@@ -78,6 +83,11 @@ Add `define( 'RSSOK_SITE', 'https://your-domain.example' );` to `wp-config.php`,
 
 == Changelog ==
 
+= 1.3.3 =
+* Added a dismissible demo-user prompt on the RSSOK settings page. When no username is configured, administrators can click "Use demo user jiuxiangce" to save the public demo account and preview the front end immediately.
+* The prompt appears only on the plugin settings page, requires an explicit click, and stores dismissal per administrator.
+* Updated readme with quick-preview instructions and demo data details.
+
 = 1.3.2 =
 * Added an opt-in "Show attribution links in the front end" setting. The GitHub icon button and "Powered by RSSOK!" footer link are now hidden by default, matching WordPress.org Guideline 10.
 * Added an External Services section with links to the RSSOK Terms of Use, Privacy Policy, and Disclaimer, and clarified how feed images are loaded.
@@ -89,20 +99,13 @@ Add `define( 'RSSOK_SITE', 'https://your-domain.example' );` to `wp-config.php`,
 * Renamed the plugin to RSSOK, updated readme metadata to English and "Tested up to: 7.2".
 * Prefixed template variables, sanitized admin/AJAX/server inputs, and kept all front-end behavior unchanged.
 
-= 1.3.0 =
-* Added the Latest Articles page at `/rssok/latest`: only articles from your own favorited feeds, newest first, 10 per page, with category filters and numbered pagination.
-* Layout aligned with the Typecho edition: large title, count pill, category filter bar, excerpt truncation, summary button, and result range.
-* Deduplicates articles across feeds by guid and within the same feed by title and description.
-* Added the `rssok_latest_per_page` and `rssok_latest_max_items` filters.
-* Older releases are documented in `changelog.txt`.
-
 == Upgrade Notice ==
+
+= 1.3.3 =
+Adds a one-click demo preview for reviewers and new installs. No settings are changed automatically.
 
 = 1.3.2 =
 Adds an opt-in setting for front-end attribution links; both are hidden by default after upgrading. Recommended for WordPress.org submission.
 
 = 1.3.1 =
 WordPress.org Plugin Check compliance and metadata updates. Front-end behavior is unchanged; no settings changes are required.
-
-= 1.3.0 =
-Adds the Latest Articles page at /rssok/latest with category filters and pagination. Works automatically after upgrading.

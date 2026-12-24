@@ -1,8 +1,15 @@
 RSSOK – older changelogs
 ========================
 
-This file keeps changelog entries for releases older than 1.3.0.
+This file keeps changelog entries for releases older than 1.3.1.
 The main changelog lives in readme.txt.
+
+= 1.3.0 =
+* Added the Latest Articles page at `/rssok/latest`: only articles from your own favorited feeds, newest first, 10 per page, with category filters and numbered pagination.
+* Layout aligned with the Typecho edition: large title, count pill, category filter bar, excerpt truncation, summary button, and result range.
+* Deduplicates articles across feeds by guid and within the same feed by title and description.
+* Added the `rssok_latest_per_page` and `rssok_latest_max_items` filters.
+* The front-end GitHub icon button and footer attribution link now require explicit opt-in after 1.3.2.
 
 = 1.2.3 =
 * Card titles now link directly to the `<rssok:go-url>` redirect page instead of the summary page.

@@ -14,12 +14,19 @@ final class Admin {
 	/** 设置页 slug */
 	const PAGE = 'rssok';
 
+	/** 首次体验使用的演示用户名 */
+	const DEMO_USERNAME = 'jiuxiangce';
+
+	/** 记录当前管理员是否已关闭演示提示的用户元键 */
+	const DISMISS_META = 'rssok_demo_notice_dismissed';
+
 	/**
 	 * 注册钩子。
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_post_rssok_save', array( __CLASS__, 'handle_save' ) );
+		add_action( 'admin_post_rssok_dismiss_demo', array( __CLASS__, 'handle_dismiss_demo' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RSSOK_FILE ), array( __CLASS__, 'plugin_action_links' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'maybe_notice' ) );
 	}
@@ -81,18 +88,16 @@ final class Admin {
 	/**
 	 * 跳回设置页并带提示。
 	 *
-	 * @param string $message 提示标识。
+	 * @param string $message 提示标识；留空则不显示提示。
 	 */
-	private static function redirect( $message ) {
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'      => self::PAGE,
-					'rssok_msg' => $message,
-				),
-				admin_url( 'options-general.php' )
-			)
-		);
+	private static function redirect( $message = '' ) {
+		$args = array( 'page' => self::PAGE );
+
+		if ( '' !== $message ) {
+			$args['rssok_msg'] = $message;
+		}
+
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'options-general.php' ) ) );
 		exit;
 	}
 
@@ -111,6 +116,22 @@ final class Admin {
 		if ( 'clear' === $form_action ) {
 			Feed::clear_cache();
 			self::redirect( 'cleared' );
+		}
+
+		if ( 'demo' === $form_action ) {
+			$saved = Settings::save(
+				array(
+					'username'    => self::DEMO_USERNAME,
+					'show_credit' => ! empty( Settings::get( 'show_credit', false ) ),
+				)
+			);
+
+			if ( is_wp_error( $saved ) ) {
+				self::redirect( 'invalid' );
+			}
+
+			Feed::clear_cache();
+			self::redirect( 'demo' );
 		}
 
 		$username    = isset( $_POST['rssok_username'] ) ? sanitize_text_field( wp_unslash( $_POST['rssok_username'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -132,6 +153,21 @@ final class Admin {
 	}
 
 	/**
+	 * 关闭演示用户提示（仅对当前管理员生效，可持久记住）。
+	 */
+	public static function handle_dismiss_demo() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( '权限不足。', 'rssok' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'rssok_dismiss_demo' );
+
+		update_user_meta( get_current_user_id(), self::DISMISS_META, '1' );
+
+		self::redirect();
+	}
+
+	/**
 	 * 输出设置页。
 	 */
 	public static function render_page() {
@@ -148,10 +184,25 @@ final class Admin {
 		$stats      = Feed::stats();
 		$message    = isset( $_GET['rssok_msg'] ) ? sanitize_key( wp_unslash( $_GET['rssok_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
+		$show_demo_notice = '' === $username && ! get_user_meta( get_current_user_id(), self::DISMISS_META, true );
+
 		$msg_map = array(
 			'saved'   => array( 'success', __( '设置已保存。', 'rssok' ) ),
 			'cleared' => array( 'success', __( '缓存已清空，下次访问会重新抓取内容。', 'rssok' ) ),
+			'demo'    => array(
+				'success',
+				sprintf(
+					/* translators: %s: demo RSSOK username */
+					__( '已填入演示用户 %s 并保存。打开前台页面即可查看聚合效果，后续可在下方替换为自己的用户名。', 'rssok' ),
+					self::DEMO_USERNAME
+				),
+			),
 			'invalid' => array( 'error', __( '用户名只能包含英文字母或数字，不能包含斜杠、空格、中文等字符。', 'rssok' ) ),
+		);
+
+		$demo_dismiss_url = wp_nonce_url(
+			add_query_arg( 'action', 'rssok_dismiss_demo', admin_url( 'admin-post.php' ) ),
+			'rssok_dismiss_demo'
 		);
 
 		$cache_time = $stats['newest'] ? wp_date( 'Y-m-d H:i', $stats['newest'] ) : __( '暂无缓存', 'rssok' );
@@ -162,6 +213,37 @@ final class Admin {
 			<?php if ( isset( $msg_map[ $message ] ) ) : ?>
 				<?php list( $type, $text ) = $msg_map[ $message ]; ?>
 				<div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible"><p><?php echo esc_html( $text ); ?></p></div>
+			<?php endif; ?>
+
+			<?php if ( $show_demo_notice ) : ?>
+				<div class="notice notice-info rssok-demo-notice" style="margin:14px 0 0;padding:12px 38px 12px 14px;">
+					<a class="notice-dismiss" href="<?php echo esc_url( $demo_dismiss_url ); ?>">
+						<span class="screen-reader-text"><?php echo esc_html__( '不再提示', 'rssok' ); ?></span>
+					</a>
+					<p style="margin:0 0 10px;">
+						<strong><?php echo esc_html__( '想快速预览效果？', 'rssok' ); ?></strong>
+						<?php
+						printf(
+							/* translators: %s: demo RSSOK username */
+							esc_html__( '可以先使用演示用户 %s 查看聚合阅读页和最新文章页，之后再替换为自己的用户名。', 'rssok' ),
+							esc_html( self::DEMO_USERNAME )
+						);
+						?>
+					</p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0;">
+						<input type="hidden" name="action" value="rssok_save">
+						<?php wp_nonce_field( 'rssok_save' ); ?>
+						<button type="submit" name="rssok_action" value="demo" class="button button-secondary">
+							<?php
+							printf(
+								/* translators: %s: demo RSSOK username */
+								esc_html__( '使用演示用户 %s', 'rssok' ),
+								esc_html( self::DEMO_USERNAME )
+							);
+							?>
+						</button>
+					</form>
+				</div>
 			<?php endif; ?>
 
 			<div style="margin:14px 0 18px;padding:14px 16px;border:1px solid #dcdcde;border-radius:8px;background:#f6f7f7;line-height:1.9;font-size:14px;color:#50575e;">

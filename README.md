@@ -1,6 +1,6 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
-[![Version](https://img.shields.io/badge/version-1.3.2-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.3-blue.svg)](CHANGELOG.md)
 [![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
@@ -90,7 +90,7 @@
 **方式三：WP-CLI**
 
 ```bash
-wp plugin install rssok-1.3.2.zip --activate
+wp plugin install rssok-1.3.3.zip --activate
 ```
 
 启用后会跳到设置页；也可以之后从「设置 → RSSOK」进入。
@@ -114,6 +114,8 @@ wp plugin install rssok-1.3.2.zip --activate
 ### 第三步：在 WordPress 里填用户名
 
 后台 → 设置 → RSSOK，填入用户名，保存（可选勾选「在前台显示 RSSOK 技术支持链接与 GitHub 图标按钮」，默认不勾选）。
+
+首次安装还没有用户名时，设置页会显示可关闭的演示提示，点击「使用演示用户 jiuxiangce」即可保存演示账号并快速预览；也可以手动填入 `jiuxiangce`。提示只在插件设置页出现，关闭后按管理员账号记住。
 
 ![插件设置页](docs/images/admin-settings.png)
 
@@ -212,7 +214,7 @@ add_filter( 'rssok_site_url', function () {
 去 RSSOK 平台的「我的收藏」把状态切成公开，再回后台点一次「清空缓存」。
 
 **页面显示「尚未配置用户名」**
-设置页还没填用户名，或者填的字符不合法（只允许字母和数字）。
+设置页还没填用户名，或者填的字符不合法（只允许字母和数字）。首次预览可以直接使用设置页的演示用户 `jiuxiangce`，之后再替换为自己的用户名。
 
 **后台出现「缓存目录不可写」红字**
 `wp-content/uploads` 没有写权限。给 PHP 运行用户写权限，或把 uploads 目录权限调到 755/775。

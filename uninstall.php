@@ -105,6 +105,7 @@ function rssok_uninstall_rmdir( $dir ) {
 function rssok_uninstall_site() {
 	delete_option( 'rssok_settings' );
 	delete_option( 'rssok_version' );
+	delete_metadata( 'user', 0, 'rssok_demo_notice_dismissed', '', true );
 
 	global $wpdb;
 
