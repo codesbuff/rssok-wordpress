@@ -58,7 +58,7 @@ include RSSOK_PATH . 'views/partials/head.php';
 					<p><?php echo esc_html( '' !== $meta['title'] ? $meta['title'] : __( '收藏夹暂未公开', 'rssok' ) ); ?></p>
 					<div class="sub"><?php echo esc_html( '' !== $meta['reason'] ? $meta['reason'] : __( '该用户暂未公开收藏，无权访问。', 'rssok' ) ); ?></div>
 				<?php elseif ( ! $has_config ) : ?>
-					<p><?php echo esc_html__( '尚未配置用户名，请在后台「设置 → RSS聚合阅读器」中填写 RSSOK 平台用户名。', 'rssok' ); ?></p>
+					<p><?php echo esc_html__( '尚未配置用户名，请在后台「设置 → RSSOK」中填写 RSSOK 平台用户名。', 'rssok' ); ?></p>
 					<div class="sub"><?php echo esc_html__( '填写后即可按发布时间浏览全部文章', 'rssok' ); ?></div>
 				<?php else : ?>
 					<p><?php echo esc_html__( '暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。', 'rssok' ); ?></p>
@@ -126,7 +126,7 @@ include RSSOK_PATH . 'views/partials/head.php';
 							<a class="article-title" href="<?php echo esc_url( $rssok_go ); ?>" target="_blank" rel="noopener noreferrer nofollow" title="<?php echo esc_attr( $rssok_article['title'] ); ?>"><?php echo esc_html( $rssok_article['title'] ); ?><svg class="article-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18 14.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"/></svg></a>
 							<?php if ( $rssok_show_sum ) : ?>
 							<div class="article-ops">
-								<a class="article-summary-link" href="<?php echo esc_url( $rssok_summary ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr__( '在站内查看摘要', 'rssok' ); ?>"><?php echo esc_html__( '摘要', 'rssok' ); ?></a>
+								<a class="article-summary-link" href="<?php echo esc_url( $rssok_summary ); ?>" target="_blank" rel="noopener noreferrer nofollow" title="<?php echo esc_attr__( '在站内查看摘要', 'rssok' ); ?>"><?php echo esc_html__( '摘要', 'rssok' ); ?></a>
 							</div>
 							<?php endif; ?>
 						</div>

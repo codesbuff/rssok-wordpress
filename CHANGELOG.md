@@ -2,6 +2,18 @@
 
 本文件记录所有值得注意的改动。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.2] - 2026-12-24
+
+### 变更（WordPress.org 上架合规）
+
+- 新增「前台署名」开关，默认关闭：GitHub 图标按钮与页脚「由 RSSOK！提供技术支持」链接改为显式勾选后才显示，符合 WordPress.org 详细指南第 10 条（前台署名/外链须默认隐藏并征得用户同意）
+- `readme.txt` 新增 External Services 章节，明确说明 RSSOK 外部服务、请求内容，并附上服务条款、隐私政策与免责声明链接
+- 隐私说明补充：订阅源中的图标与文章图片由访客浏览器直接加载，对应外部主机可能看到 IP 与 User-Agent
+- 移除 Feed 抓取中远端 `file_get_contents()` 回退，统一使用 WordPress HTTP API
+- 后台菜单/提示文案统一为 RSSOK；卡片历史链接与摘要链接补 `noopener noreferrer nofollow`
+- 旧版本更新日志（1.2.x 及更早）迁移到 `changelog.txt`，`readme.txt` 只保留当前与上一大版本记录
+- 版本升至 1.3.2
+
 ## [1.3.1] - 2026-12-24
 
 ### 修复（WordPress.org Plugin Check 上架整改）

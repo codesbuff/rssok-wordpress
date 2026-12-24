@@ -47,8 +47,8 @@ final class Admin {
 	 */
 	public static function add_menu() {
 		add_options_page(
-			esc_html__( 'RSS聚合阅读器', 'rssok' ),
-			esc_html__( 'RSS聚合阅读器', 'rssok' ),
+			esc_html__( 'RSSOK', 'rssok' ),
+			esc_html__( 'RSSOK', 'rssok' ),
 			'manage_options',
 			self::PAGE,
 			array( __CLASS__, 'render_page' )
@@ -65,7 +65,7 @@ final class Admin {
 
 		if ( ! extension_loaded( 'simplexml' ) ) {
 			echo '<div class="notice notice-error"><p>'
-				. esc_html__( 'RSS聚合阅读器 需要 PHP 的 simplexml 扩展，请先启用该扩展。', 'rssok' )
+				. esc_html__( 'RSSOK 需要 PHP 的 simplexml 扩展，请先启用该扩展。', 'rssok' )
 				. '</p></div>';
 
 			return;
@@ -73,7 +73,7 @@ final class Admin {
 
 		if ( ! Feed::cache_writable() ) {
 			echo '<div class="notice notice-warning"><p>'
-				. esc_html__( 'RSS聚合阅读器 无法写入缓存目录，页面仍可显示，但每次访问都会重新抓取源站。请检查 uploads 目录权限。', 'rssok' )
+				. esc_html__( 'RSSOK 无法写入缓存目录，页面仍可显示，但每次访问都会重新抓取源站。请检查 uploads 目录权限。', 'rssok' )
 				. '</p></div>';
 		}
 	}
@@ -113,8 +113,14 @@ final class Admin {
 			self::redirect( 'cleared' );
 		}
 
-		$username = isset( $_POST['rssok_username'] ) ? sanitize_text_field( wp_unslash( $_POST['rssok_username'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$saved    = Settings::save( array( 'username' => $username ) );
+		$username    = isset( $_POST['rssok_username'] ) ? sanitize_text_field( wp_unslash( $_POST['rssok_username'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$show_credit = isset( $_POST['rssok_show_credit'] ) && '1' === sanitize_key( wp_unslash( $_POST['rssok_show_credit'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$saved       = Settings::save(
+			array(
+				'username'    => $username,
+				'show_credit' => $show_credit,
+			)
+		);
 
 		if ( is_wp_error( $saved ) ) {
 			self::redirect( 'invalid' );
@@ -133,8 +139,9 @@ final class Admin {
 			return;
 		}
 
-		$username   = Settings::username();
-		$entry_url  = Front::entry_url();
+		$username    = Settings::username();
+		$show_credit = (bool) Settings::get( 'show_credit', false );
+		$entry_url   = Front::entry_url();
 		$site_url   = Plugin::site_url();
 		$github_url = Plugin::github_url();
 		$latest_url = Front::latest_url();
@@ -150,7 +157,7 @@ final class Admin {
 		$cache_time = $stats['newest'] ? wp_date( 'Y-m-d H:i', $stats['newest'] ) : __( '暂无缓存', 'rssok' );
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'RSS聚合阅读器', 'rssok' ); ?></h1>
+			<h1><?php echo esc_html__( 'RSSOK', 'rssok' ); ?></h1>
 
 			<?php if ( isset( $msg_map[ $message ] ) ) : ?>
 				<?php list( $type, $text ) = $msg_map[ $message ]; ?>
@@ -195,6 +202,17 @@ final class Admin {
 									<?php echo esc_html__( '仅允许英文字母或数字。填写后访问下面地址即可看到聚合阅读页面。', 'rssok' ); ?>
 									<a href="<?php echo esc_url( $entry_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $entry_url ); ?></a>
 								</p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo esc_html__( '前台署名', 'rssok' ); ?></th>
+							<td>
+								<input type="hidden" name="rssok_show_credit" value="0">
+								<label for="rssok_show_credit">
+									<input type="checkbox" id="rssok_show_credit" name="rssok_show_credit" value="1" <?php checked( $show_credit ); ?>>
+									<?php echo esc_html__( '在前台显示 RSSOK 技术支持链接与 GitHub 图标按钮', 'rssok' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( '默认关闭。开启后页脚会显示「由 RSSOK！提供技术支持」链接，顶栏会显示 GitHub 仓库图标按钮。', 'rssok' ); ?></p>
 							</td>
 						</tr>
 						<tr>

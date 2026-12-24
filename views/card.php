@@ -45,7 +45,7 @@ $rssok_feed_initial = \RSSOK\Front::initial( '' !== $rssok_feed['name'] ? $rssok
 		</div>
 		<?php if ( '' !== $rssok_feed['history'] ) : ?>
 		<div class="feed-head-right">
-			<a class="more-link" href="<?php echo esc_url( $rssok_feed['history'] ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr__( '查看历史文章', 'rssok' ); ?>">
+			<a class="more-link" href="<?php echo esc_url( $rssok_feed['history'] ); ?>" target="_blank" rel="noopener noreferrer nofollow" title="<?php echo esc_attr__( '查看历史文章', 'rssok' ); ?>">
 				<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 					<rect x="3" y="4.5" width="18" height="17" rx="2"/>
 					<path d="M8 2v5"/><path d="M16 2v5"/><path d="M3 10h18"/>

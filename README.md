@@ -1,6 +1,6 @@
 # RSS 聚合阅读器（RSSOK for WordPress）
 
-[![Version](https://img.shields.io/badge/version-1.3.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.2-blue.svg)](CHANGELOG.md)
 [![WordPress](https://img.shields.io/badge/WordPress-7.1%2B-21759b.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
@@ -56,7 +56,7 @@
 - **按源聚合**：每个网站一个卡片，卡片内按时间倒序列出最新 10 篇
 - **标题直达原文**：卡片标题走 Feed 里的 `<rssok:go-url>` 跳转页，点开即跳原文，不经过摘要页
 - **最新文章页**：全部收藏源合成一条时间流，分类筛选 + 分页，每页 10 篇
-- **顶栏入口**：首页 / RSSOK / 最新文章三个导航，右侧是 GitHub 仓库图标与日夜切换
+- **顶栏入口**：首页 / RSSOK / 最新文章三个导航，右侧是日夜切换；GitHub 仓库图标默认关闭，可在设置页显式开启（符合 WordPress.org 指南第 10 条）
 - **分类分组**：你在平台怎么分类，页面就怎么分组，分类内按最近更新时间排序
 - **图标取色**：自动下载站点图标并提取主色，作为卡片强调色（带并发预热与失败回落）
 - **暗色模式**：跟随系统，也可手动切换，配色单独调过
@@ -90,10 +90,10 @@
 **方式三：WP-CLI**
 
 ```bash
-wp plugin install rssok-1.2.1.zip --activate
+wp plugin install rssok-1.3.2.zip --activate
 ```
 
-启用后会跳到设置页；也可以之后从「设置 → RSS聚合阅读器」进入。
+启用后会跳到设置页；也可以之后从「设置 → RSSOK」进入。
 
 ## 配置教程（三步）
 
@@ -113,7 +113,7 @@ wp plugin install rssok-1.2.1.zip --activate
 
 ### 第三步：在 WordPress 里填用户名
 
-后台 → 设置 → RSS聚合阅读器，填入用户名，保存。
+后台 → 设置 → RSSOK，填入用户名，保存（可选勾选「在前台显示 RSSOK 技术支持链接与 GitHub 图标按钮」，默认不勾选）。
 
 ![插件设置页](docs/images/admin-settings.png)
 

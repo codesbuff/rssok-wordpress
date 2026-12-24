@@ -76,7 +76,7 @@ final class Plugin {
 		if ( ! extension_loaded( 'simplexml' ) ) {
 			deactivate_plugins( plugin_basename( RSSOK_FILE ) );
 			wp_die(
-				esc_html__( 'RSS聚合阅读器 需要 PHP 的 simplexml 扩展，插件未能启用。', 'rssok' ),
+				esc_html__( 'RSSOK 需要 PHP 的 simplexml 扩展，插件未能启用。', 'rssok' ),
 				esc_html__( '插件启用失败', 'rssok' ),
 				array( 'back_link' => true )
 			);

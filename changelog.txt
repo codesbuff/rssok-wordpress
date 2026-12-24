@@ -1,0 +1,60 @@
+RSSOK – older changelogs
+========================
+
+This file keeps changelog entries for releases older than 1.3.0.
+The main changelog lives in readme.txt.
+
+= 1.2.3 =
+* Card titles now link directly to the `<rssok:go-url>` redirect page instead of the summary page.
+* Feed parsing adds `go` and `summary` fields, allowing only http and https links.
+* Added a cache structure version so stale caches refresh automatically after upgrades.
+
+= 1.2.2 =
+* Settings page help links now point to the plugin GitHub repository (GitHub and tutorial entries).
+* Added the `rssok_github_url` filter for redistributors.
+
+= 1.2.1 =
+* Removed all `@` error suppression and added a safe Files wrapper that returns explicit results on failure.
+* Uninstall now uses `WP_Filesystem` with a native fallback.
+* Load-more button labels are injected from templates and translatable; the Uncategorized fallback is translatable too.
+* Added `languages/rssok.pot`, `LICENSE`, and a GitHub Actions release workflow.
+* Rewrote README as a full usage guide with local images.
+* All files pass PHP 7.4 / 8.3 / 8.5 syntax checks.
+
+= 1.2.0 =
+* Moved settings to the options table and cache to the uploads directory, supporting read-only plugin directories.
+* Legacy `data/settings.php` is migrated automatically on first load.
+* Added cache locking and stale-while-revalidate fallback so upstream failures no longer block the page.
+* Cache file names include a site-salt hash; cache directory ships index.php and .htaccess fallbacks.
+* Icon fetching validates URLs (blocking private networks and bad schemes), enforces size and pixel limits, and mitigates SSRF and image memory bombs.
+* Feed and fallback requests enforce response size limits; XML parsing uses LIBXML_NONET.
+* Added a nonce check to the front-end load-more AJAX request.
+* Fixed `?rssok` hijacking other site pages such as `/feed/?rssok=1`.
+* Added a 60-second client cache header for front-end pages, configurable via `rssok_page_cache_ttl`.
+* Full internationalization with text domain and Domain Path.
+* Removed inline onerror and a 150ms polling timer; switched to events and IntersectionObserver.
+* Uninstall now handles multisite, options, temporary data, cache, and legacy folders.
+* Centralized the platform domain in `Plugin::SITE` with constant and filter overrides.
+
+= 1.1.1 =
+* Migrated the platform domain from rssok.xxmd.com to rss.xxmd.com.
+* Fixed PHP 8.5 deprecation warnings by removing imagedestroy() and using fmod() for hue wrapping.
+
+= 1.1.0 =
+* Initial WordPress port of the Typecho edition.
+* Front-end entry uses `?rssok` for sites without pretty permalinks.
+* Content cache lasts 6 hours; settings page adds "Clear cache".
+
+= Upgrade Notice (older releases) =
+
+= 1.2.3 =
+Card titles open the redirect page directly; stale cache refreshes automatically after upgrading.
+
+= 1.2.2 =
+Settings help links point to the GitHub repository. Recommended update.
+
+= 1.2.1 =
+Code cleanup and packaging release with no functional changes. Recommended for all sites.
+
+= 1.2.0 =
+Settings and cache move out of the plugin directory; usernames are preserved after upgrading. Recommended for all sites.

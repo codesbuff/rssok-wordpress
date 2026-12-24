@@ -291,7 +291,7 @@ final class Feed {
 	}
 
 	/**
-	 * 通过 WordPress HTTP API 抓取，失败回退到 stream。
+	 * 通过 WordPress HTTP API 抓取。
 	 *
 	 * @param string $url Feed 地址。
 	 * @return string|null
@@ -311,46 +311,18 @@ final class Feed {
 			)
 		);
 
-		if ( ! is_wp_error( $response ) ) {
-			$status = (int) wp_remote_retrieve_response_code( $response );
-			$body   = (string) wp_remote_retrieve_body( $response );
-
-			if ( $status >= 200 && $status < 300 && '' !== $body ) {
-				return $body;
-			}
-		}
-
-		return self::http_fallback( $url );
-	}
-
-	/**
-	 * stream 兜底抓取。
-	 *
-	 * @param string $url Feed 地址。
-	 * @return string|null
-	 */
-	private static function http_fallback( $url ) {
-		if ( ! function_exists( 'file_get_contents' ) || ! filter_var( $url, FILTER_VALIDATE_URL ) ) {
+		if ( is_wp_error( $response ) ) {
 			return null;
 		}
 
-		$context = stream_context_create(
-			array(
-				'http' => array(
-					'timeout' => 10,
-					'header'  => "User-Agent: RSSOK Plugin/" . RSSOK_VERSION . " (WordPress)\r\n",
-				),
-			)
-		);
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		$body   = (string) wp_remote_retrieve_body( $response );
 
-		$body = Files::quietly(
-			static function () use ( $url, $context ) {
-				return file_get_contents( $url, false, $context, 0, self::MAX_BODY_SIZE ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			},
-			false
-		);
+		if ( $status < 200 || $status >= 300 || '' === $body ) {
+			return null;
+		}
 
-		return false === $body ? null : (string) $body;
+		return $body;
 	}
 
 	/**

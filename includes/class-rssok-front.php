@@ -1158,7 +1158,7 @@ final class Front {
 
 		$site_url   = untrailingslashit( home_url( '/' ) );
 		$site_name  = trim( wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) );
-		$site_name  = '' !== $site_name ? $site_name : 'RSS聚合阅读器';
+		$site_name  = '' !== $site_name ? $site_name : 'RSSOK';
 
 		$plugin_base = untrailingslashit( RSSOK_URL );
 		$asset_base  = $plugin_base . '/assets';
@@ -1170,10 +1170,11 @@ final class Front {
 		$favicon   = $site_icon ? $site_icon : $asset_base . '/favicon.ico';
 		$logo      = $site_icon ? $site_icon : $asset_base . '/logo.png';
 
-		$meta       = $data['meta'];
-		$categories = $data['categories'];
-		$palette    = self::PALETTE;
-		$per_page   = max( 1, (int) apply_filters( 'rssok_per_page', self::PER_PAGE ) );
+		$meta              = $data['meta'];
+		$categories        = $data['categories'];
+		$palette           = self::PALETTE;
+		$per_page          = max( 1, (int) apply_filters( 'rssok_per_page', self::PER_PAGE ) );
+		$rssok_show_credit = (bool) Settings::get( 'show_credit', false );
 
 		if ( self::LATEST === self::current_view() ) {
 			self::render_latest( $data );
@@ -1253,7 +1254,7 @@ final class Front {
 		$pager = self::pager_numbers( $page, $pages );
 
 		$site_name = trim( wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) );
-		$site_name = '' !== $site_name ? $site_name : 'RSS聚合阅读器';
+		$site_name = '' !== $site_name ? $site_name : 'RSSOK';
 
 		$page_title = sprintf(
 			/* translators: %s: 站点名称 */
@@ -1278,9 +1279,10 @@ final class Front {
 		$favicon   = $site_icon ? $site_icon : $asset_base . '/favicon.ico';
 		$logo      = $site_icon ? $site_icon : $asset_base . '/logo.png';
 
-		$meta       = $data['meta'];
-		$categories = $data['categories'];
-		$has_config = '' !== Settings::username();
+		$meta              = $data['meta'];
+		$categories        = $data['categories'];
+		$has_config        = '' !== Settings::username();
+		$rssok_show_credit = (bool) Settings::get( 'show_credit', false );
 
 		// 分类色按出现顺序取配色板，保证彼此不撞色（用哈希容易出现两个分类同色）。
 		$cat_colors = array();

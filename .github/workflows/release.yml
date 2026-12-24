@@ -30,7 +30,7 @@ jobs:
       - name: 组装插件目录
         run: |
           mkdir -p build/rssok
-          cp -R includes views assets languages rssok.php uninstall.php readme.txt LICENSE build/rssok/
+          cp -R includes views assets languages rssok.php uninstall.php readme.txt changelog.txt LICENSE build/rssok/
           find build/rssok -name '.gitkeep' -delete
           find build/rssok -maxdepth 2 -type f | sort
 

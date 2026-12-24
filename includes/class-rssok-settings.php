@@ -19,7 +19,8 @@ final class Settings {
 
 	/** 默认配置 */
 	const DEFAULTS = array(
-		'username' => '',
+		'username'    => '',
+		'show_credit' => false,
 	);
 
 	/**
@@ -205,6 +206,11 @@ final class Settings {
 			);
 		}
 
-		return array( 'username' => $username );
+		$show_credit = ! empty( $input['show_credit'] );
+
+		return array(
+			'username'    => $username,
+			'show_credit' => (bool) $show_credit,
+		);
 	}
 }

@@ -3,7 +3,7 @@
  * Plugin Name:       RSSOK
  * Plugin URI:        https://rss.xxmd.com
  * Description:       Turn any RSSOK username into a clean, fast, self-hosted RSS reading page. Theme-independent, responsive, with day/night mode and a latest-articles view.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 7.1
  * Requires PHP:      8.0
  * Author:            feiyu
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RSSOK_VERSION', '1.3.1' );
+define( 'RSSOK_VERSION', '1.3.2' );
 define( 'RSSOK_FILE', __FILE__ );
 define( 'RSSOK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RSSOK_URL', plugin_dir_url( __FILE__ ) );

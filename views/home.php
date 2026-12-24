@@ -49,7 +49,7 @@ include RSSOK_PATH . 'views/partials/head.php';
 				<p><?php echo esc_html( '' !== $meta['title'] ? $meta['title'] : __( '收藏夹暂未公开', 'rssok' ) ); ?></p>
 				<div class="sub"><?php echo esc_html( '' !== $meta['reason'] ? $meta['reason'] : __( '该用户暂未公开收藏，无权访问。', 'rssok' ) ); ?></div>
 			<?php elseif ( ! $has_config ) : ?>
-				<p><?php echo esc_html__( '尚未配置用户名，请在后台「设置 → RSS聚合阅读器」中填写 RSSOK 平台用户名。', 'rssok' ); ?></p>
+				<p><?php echo esc_html__( '尚未配置用户名，请在后台「设置 → RSSOK」中填写 RSSOK 平台用户名。', 'rssok' ); ?></p>
 				<div class="sub">
 					<?php
 					printf(
