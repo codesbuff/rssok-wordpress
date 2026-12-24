@@ -4,22 +4,20 @@
  *
  * @package RSSOK
  *
- * @var string $page_title  页面标题
- * @var array  $meta        Feed 元信息
- * @var string $favicon     站点图标
- * @var string $logo        站点 Logo
- * @var bool   $has_config  是否已填写用户名
- * @var string $asset_base  静态资源地址
- * @var string $style_ver   样式表版本号
- * @var string $site_name   站点名称
- * @var string $entry_url   聚合页地址
- * @var string $latest_url  最新文章页地址
- * @var string $nav_current 当前页标识：home | latest
+ * @var string $page_title        页面标题
+ * @var array  $meta              Feed 元信息
+ * @var string $favicon           站点图标
+ * @var string $logo              站点 Logo
+ * @var bool   $has_config        是否已填写用户名
+ * @var string $site_name         站点名称
+ * @var string $entry_url         聚合页地址
+ * @var string $latest_url        最新文章页地址
+ * @var string $rssok_nav_current 当前页标识：home | latest
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$nav_current = isset( $nav_current ) ? (string) $nav_current : 'home';
+$rssok_nav_current = isset( $rssok_nav_current ) ? (string) $rssok_nav_current : 'home';
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?> data-mode="light">
@@ -35,7 +33,7 @@ $nav_current = isset( $nav_current ) ? (string) $nav_current : 'home';
 	<?php if ( $has_config ) : ?>
 	<link rel="preconnect" href="<?php echo esc_url( \RSSOK\Plugin::site_url() ); ?>" crossorigin>
 	<?php endif; ?>
-	<link rel="stylesheet" href="<?php echo esc_url( $asset_base . '/style.css?ver=' . $style_ver ); ?>">
+	<?php wp_print_styles( array( 'rssok-front' ) ); ?>
 	<script>
 		(function () {
 			try {
@@ -68,12 +66,12 @@ $nav_current = isset( $nav_current ) ? (string) $nav_current : 'home';
 			<a class="topbar-nav-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<i aria-hidden="true"></i><?php echo esc_html__( '首页', 'rssok' ); ?>
 			</a>
-			<a class="topbar-nav-link<?php echo 'home' === $nav_current ? ' is-current' : ''; ?>"
-				href="<?php echo esc_url( $entry_url ); ?>"<?php echo 'home' === $nav_current ? ' aria-current="page"' : ''; ?>>
+			<a class="topbar-nav-link<?php echo 'home' === $rssok_nav_current ? ' is-current' : ''; ?>"
+				href="<?php echo esc_url( $entry_url ); ?>"<?php echo 'home' === $rssok_nav_current ? ' aria-current="page"' : ''; ?>>
 				<i aria-hidden="true"></i>RSSOK
 			</a>
-			<a class="topbar-nav-link<?php echo 'latest' === $nav_current ? ' is-current' : ''; ?>"
-				href="<?php echo esc_url( $latest_url ); ?>"<?php echo 'latest' === $nav_current ? ' aria-current="page"' : ''; ?>>
+			<a class="topbar-nav-link<?php echo 'latest' === $rssok_nav_current ? ' is-current' : ''; ?>"
+				href="<?php echo esc_url( $latest_url ); ?>"<?php echo 'latest' === $rssok_nav_current ? ' aria-current="page"' : ''; ?>>
 				<i aria-hidden="true"></i><?php echo esc_html__( '最新文章', 'rssok' ); ?>
 			</a>
 		</nav>

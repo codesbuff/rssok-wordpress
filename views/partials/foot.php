@@ -4,9 +4,7 @@
  *
  * @package RSSOK
  *
- * @var string $site_name   站点名称
- * @var string $asset_base  静态资源地址
- * @var string $script_ver  脚本版本号
+ * @var string $site_name 站点名称
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -37,6 +35,6 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 </footer>
 
-<script src="<?php echo esc_url( $asset_base . '/rssok.js?ver=' . $script_ver ); ?>"></script>
+<?php wp_print_scripts( array( 'rssok-front' ) ); ?>
 </body>
 </html>

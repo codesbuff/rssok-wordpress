@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p build/rssok
           cp -R includes views assets languages rssok.php uninstall.php readme.txt LICENSE build/rssok/
-          rm -f build/rssok/languages/.gitkeep
+          find build/rssok -name '.gitkeep' -delete
           find build/rssok -maxdepth 2 -type f | sort
 
       - name: 生成 zip

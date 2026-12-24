@@ -50,7 +50,7 @@ final class Feed {
 	 * @return bool
 	 */
 	public static function cache_writable() {
-		return self::ensure_cache_dir() && is_writable( self::cache_dir() );
+		return self::ensure_cache_dir() && wp_is_writable( self::cache_dir() );
 	}
 
 	/**
@@ -629,7 +629,7 @@ final class Feed {
 
 		return array(
 			'dir'        => $dir,
-			'writable'   => is_dir( $dir ) ? is_writable( $dir ) : false,
+			'writable'   => is_dir( $dir ) ? wp_is_writable( $dir ) : false,
 			'files'      => count( $files ),
 			'bytes'      => $bytes,
 			'newest'     => $newest,

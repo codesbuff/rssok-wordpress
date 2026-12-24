@@ -82,6 +82,25 @@ final class Front {
 	}
 
 	/**
+	 * 登记前台样式与脚本，模板中只打印本插件句柄。
+	 */
+	private static function enqueue_assets() {
+		wp_enqueue_style(
+			'rssok-front',
+			RSSOK_URL . 'assets/style.css',
+			array(),
+			self::asset_version( 'assets/style.css' )
+		);
+		wp_enqueue_script(
+			'rssok-front',
+			RSSOK_URL . 'assets/rssok.js',
+			array(),
+			self::asset_version( 'assets/rssok.js' ),
+			true
+		);
+	}
+
+	/**
 	 * 卡片主题色：优先取订阅源图标的主色，取不到才回落配色板。
 	 *
 	 * @param string $id   订阅源 ID。
@@ -741,6 +760,7 @@ final class Front {
 	 */
 	public static function card_html( $feed ) {
 		ob_start();
+		$rssok_feed = $feed;
 		include RSSOK_PATH . 'views/card.php';
 
 		return (string) ob_get_clean();
@@ -760,7 +780,7 @@ final class Front {
 			wp_send_json_error( array( 'message' => __( '尚未配置用户名', 'rssok' ) ), 400 );
 		}
 
-		$cat    = isset( $_POST['cat'] ) ? trim( (string) wp_unslash( $_POST['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cat    = isset( $_POST['cat'] ) ? sanitize_text_field( wp_unslash( $_POST['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$offset = isset( $_POST['offset'] ) ? max( 0, (int) $_POST['offset'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$limit  = isset( $_POST['limit'] ) ? (int) $_POST['limit'] : self::PER_PAGE; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$limit  = max( 1, min( 20, $limit ) );
@@ -1067,7 +1087,7 @@ final class Front {
 	 * @return string
 	 */
 	private static function current_path() {
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
 		if ( '' === $uri ) {
 			return '';
@@ -1118,6 +1138,9 @@ final class Front {
 
 		status_header( 200 );
 
+		// 样式与脚本走 WordPress 资源队列登记，再在独立模板里只打印本插件句柄。
+		self::enqueue_assets();
+
 		// 内容本身有 Feed 缓存兜底，这里给浏览器/代理一个短缓存，避免每次访问都回源 PHP。
 		$page_ttl = (int) apply_filters( 'rssok_page_cache_ttl', 60 );
 
@@ -1151,10 +1174,6 @@ final class Front {
 		$categories = $data['categories'];
 		$palette    = self::PALETTE;
 		$per_page   = max( 1, (int) apply_filters( 'rssok_per_page', self::PER_PAGE ) );
-
-		// 静态资源按文件修改时间做版本号，改动后自动失效浏览器缓存。
-		$style_ver  = self::asset_version( 'assets/style.css' );
-		$script_ver = self::asset_version( 'assets/rssok.js' );
 
 		if ( self::LATEST === self::current_view() ) {
 			self::render_latest( $data );

@@ -41,8 +41,6 @@ final class Plugin {
 	 * 插件加载完成后装配前台与后台。
 	 */
 	public static function load() {
-		load_plugin_textdomain( 'rssok', false, dirname( plugin_basename( RSSOK_FILE ) ) . '/languages' );
-
 		// 老版本把用户名写在 data/settings.php 里，这里一次性搬到 options 表。
 		Settings::migrate_legacy();
 

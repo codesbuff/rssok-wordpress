@@ -113,7 +113,7 @@ final class Admin {
 			self::redirect( 'cleared' );
 		}
 
-		$username = isset( $_POST['rssok_username'] ) ? wp_unslash( $_POST['rssok_username'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$username = isset( $_POST['rssok_username'] ) ? sanitize_text_field( wp_unslash( $_POST['rssok_username'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$saved    = Settings::save( array( 'username' => $username ) );
 
 		if ( is_wp_error( $saved ) ) {

@@ -17,16 +17,15 @@
  * @var array  $pager          分页按钮序列（整数页码，null 表示省略号）
  * @var string $page_title     页面标题
  * @var string $site_name      站点名称
- * @var string $latest_url     最新文章页地址
  * @var bool   $has_config     是否已填写用户名
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$nav_current = 'latest';
+$rssok_nav_current = 'latest';
 
-$range_start = $total_items > 0 ? ( ( $page - 1 ) * $per_page ) + 1 : 0;
-$range_end   = min( $total_items, $page * $per_page );
+$rssok_range_start = $total_items > 0 ? ( ( $page - 1 ) * $per_page ) + 1 : 0;
+$rssok_range_end   = min( $total_items, $page * $per_page );
 
 include RSSOK_PATH . 'views/partials/head.php';
 ?>
@@ -71,13 +70,13 @@ include RSSOK_PATH . 'views/partials/head.php';
 				<a class="<?php echo '' === $active_cat ? 'is-active' : ''; ?>"
 					href="<?php echo esc_url( \RSSOK\Front::latest_url() ); ?>"
 					<?php echo '' === $active_cat ? 'aria-current="page"' : ''; ?>><?php echo esc_html__( '全部', 'rssok' ); ?></a>
-				<?php foreach ( $cat_counts as $cat_name => $cat_count ) : ?>
-				<a class="<?php echo $active_cat === (string) $cat_name ? 'is-active' : ''; ?>"
-					href="<?php echo esc_url( \RSSOK\Front::latest_url( array( 'cat' => $cat_name ) ) ); ?>"
-					style="--cc:<?php echo esc_attr( $cat_colors[ $cat_name ] ); ?>"
-					<?php echo $active_cat === (string) $cat_name ? 'aria-current="page"' : ''; ?>>
-					<i class="topic-dot" aria-hidden="true"></i><?php echo esc_html( $cat_name ); ?>
-					<small><?php echo esc_html( number_format_i18n( $cat_count ) ); ?></small>
+				<?php foreach ( $cat_counts as $rssok_cat_name => $rssok_cat_count ) : ?>
+				<a class="<?php echo $active_cat === (string) $rssok_cat_name ? 'is-active' : ''; ?>"
+					href="<?php echo esc_url( \RSSOK\Front::latest_url( array( 'cat' => $rssok_cat_name ) ) ); ?>"
+					style="--cc:<?php echo esc_attr( $cat_colors[ $rssok_cat_name ] ); ?>"
+					<?php echo $active_cat === (string) $rssok_cat_name ? 'aria-current="page"' : ''; ?>>
+					<i class="topic-dot" aria-hidden="true"></i><?php echo esc_html( $rssok_cat_name ); ?>
+					<small><?php echo esc_html( number_format_i18n( $rssok_cat_count ) ); ?></small>
 				</a>
 				<?php endforeach; ?>
 			</nav>
@@ -90,63 +89,63 @@ include RSSOK_PATH . 'views/partials/head.php';
 			</div>
 			<?php else : ?>
 			<div class="articles-list">
-				<?php foreach ( $items as $item ) : ?>
+				<?php foreach ( $items as $rssok_item ) : ?>
 					<?php
-					$article  = $item['article'];
-					$feed     = $item['feed'];
-					$go       = ! empty( $article['go'] ) ? $article['go'] : ( ! empty( $article['summary'] ) ? $article['summary'] : $article['link'] );
-					$summary  = ! empty( $article['summary'] ) ? $article['summary'] : '';
-					$cover    = ! empty( $article['cover'] ) ? $article['cover'] : '';
+					$rssok_article  = $rssok_item['article'];
+					$rssok_feed     = $rssok_item['feed'];
+					$rssok_go       = ! empty( $rssok_article['go'] ) ? $rssok_article['go'] : ( ! empty( $rssok_article['summary'] ) ? $rssok_article['summary'] : $rssok_article['link'] );
+					$rssok_summary  = ! empty( $rssok_article['summary'] ) ? $rssok_article['summary'] : '';
+					$rssok_cover    = ! empty( $rssok_article['cover'] ) ? $rssok_article['cover'] : '';
 
-					if ( '' === $cover && ! empty( $feed['screenshot'] ) ) {
-						$cover = $feed['screenshot'];
+					if ( '' === $rssok_cover && ! empty( $rssok_feed['screenshot'] ) ) {
+						$rssok_cover = $rssok_feed['screenshot'];
 					}
 
-					if ( '' === $cover && ! empty( $feed['icon'] ) ) {
-						$cover = $feed['icon'];
+					if ( '' === $rssok_cover && ! empty( $rssok_feed['icon'] ) ) {
+						$rssok_cover = $rssok_feed['icon'];
 					}
 
-					$feed_url = ! empty( $feed['history'] ) ? $feed['history'] : '';
-					$color    = isset( $cat_colors[ $item['category'] ] ) ? $cat_colors[ $item['category'] ] : \RSSOK\Front::palette_color( $item['category'] );
-					$date     = $article['timestamp'] ? wp_date( 'Y-m-d', (int) $article['timestamp'] ) : '';
-					$desc     = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $article['description'] ) ) );
-					$show_sum = '' !== $summary && $summary !== $go;
+					$rssok_feed_url = ! empty( $rssok_feed['history'] ) ? $rssok_feed['history'] : '';
+					$rssok_color    = isset( $cat_colors[ $rssok_item['category'] ] ) ? $cat_colors[ $rssok_item['category'] ] : \RSSOK\Front::palette_color( $rssok_item['category'] );
+					$rssok_date     = $rssok_article['timestamp'] ? wp_date( 'Y-m-d', (int) $rssok_article['timestamp'] ) : '';
+					$rssok_desc     = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $rssok_article['description'] ) ) );
+					$rssok_show_sum = '' !== $rssok_summary && $rssok_summary !== $rssok_go;
 					?>
 				<article class="article-row">
-					<time datetime="<?php echo esc_attr( $article['timestamp'] ? wp_date( 'c', (int) $article['timestamp'] ) : $date ); ?>"><?php echo esc_html( $date ); ?></time>
+					<time datetime="<?php echo esc_attr( $rssok_article['timestamp'] ? wp_date( 'c', (int) $rssok_article['timestamp'] ) : $rssok_date ); ?>"><?php echo esc_html( $rssok_date ); ?></time>
 
-					<a class="article-shot" href="<?php echo esc_url( $go ); ?>" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">
-						<span class="article-shot-ph" style="--cc:<?php echo esc_attr( $color ); ?>"><?php echo esc_html( \RSSOK\Front::initial( '' !== $feed['name'] ? $feed['name'] : 'R' ) ); ?></span>
-						<?php if ( '' !== $cover ) : ?>
-						<img src="<?php echo esc_url( $cover ); ?>" alt="" width="128" height="80" loading="lazy" decoding="async" onerror="this.classList.add('is-error');">
+					<a class="article-shot" href="<?php echo esc_url( $rssok_go ); ?>" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">
+						<span class="article-shot-ph" style="--cc:<?php echo esc_attr( $rssok_color ); ?>"><?php echo esc_html( \RSSOK\Front::initial( '' !== $rssok_feed['name'] ? $rssok_feed['name'] : 'R' ) ); ?></span>
+						<?php if ( '' !== $rssok_cover ) : ?>
+						<img src="<?php echo esc_url( $rssok_cover ); ?>" alt="" width="128" height="80" loading="lazy" decoding="async" onerror="this.classList.add('is-error');">
 						<?php endif; ?>
 					</a>
 
 					<div class="article-body">
 						<div class="article-head">
-							<a class="article-title" href="<?php echo esc_url( $go ); ?>" target="_blank" rel="noopener noreferrer nofollow" title="<?php echo esc_attr( $article['title'] ); ?>"><?php echo esc_html( $article['title'] ); ?><svg class="article-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18 14.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"/></svg></a>
-							<?php if ( $show_sum ) : ?>
+							<a class="article-title" href="<?php echo esc_url( $rssok_go ); ?>" target="_blank" rel="noopener noreferrer nofollow" title="<?php echo esc_attr( $rssok_article['title'] ); ?>"><?php echo esc_html( $rssok_article['title'] ); ?><svg class="article-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18 14.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"/></svg></a>
+							<?php if ( $rssok_show_sum ) : ?>
 							<div class="article-ops">
-								<a class="article-summary-link" href="<?php echo esc_url( $summary ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr__( '在站内查看摘要', 'rssok' ); ?>"><?php echo esc_html__( '摘要', 'rssok' ); ?></a>
+								<a class="article-summary-link" href="<?php echo esc_url( $rssok_summary ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr__( '在站内查看摘要', 'rssok' ); ?>"><?php echo esc_html__( '摘要', 'rssok' ); ?></a>
 							</div>
 							<?php endif; ?>
 						</div>
 
-						<?php if ( '' !== $desc ) : ?>
-						<p class="article-desc"><?php echo esc_html( wp_html_excerpt( $desc, 300, '…' ) ); ?></p>
+						<?php if ( '' !== $rssok_desc ) : ?>
+						<p class="article-desc"><?php echo esc_html( wp_html_excerpt( $rssok_desc, 300, '…' ) ); ?></p>
 						<?php endif; ?>
 
 						<div class="article-meta">
-							<time class="article-date-inline" datetime="<?php echo esc_attr( $article['timestamp'] ? wp_date( 'c', (int) $article['timestamp'] ) : $date ); ?>"><?php echo esc_html( $date ); ?></time>
+							<time class="article-date-inline" datetime="<?php echo esc_attr( $rssok_article['timestamp'] ? wp_date( 'c', (int) $rssok_article['timestamp'] ) : $rssok_date ); ?>"><?php echo esc_html( $rssok_date ); ?></time>
 							<div class="article-source">
-								<?php if ( '' !== $feed_url && '' !== $feed['name'] ) : ?>
-								<a href="<?php echo esc_url( $feed_url ); ?>" target="_blank" rel="noopener noreferrer nofollow"><?php echo esc_html( $feed['name'] ); ?></a>
-								<?php elseif ( '' !== $feed['name'] ) : ?>
-								<span><?php echo esc_html( $feed['name'] ); ?></span>
+								<?php if ( '' !== $rssok_feed_url && '' !== $rssok_feed['name'] ) : ?>
+								<a href="<?php echo esc_url( $rssok_feed_url ); ?>" target="_blank" rel="noopener noreferrer nofollow"><?php echo esc_html( $rssok_feed['name'] ); ?></a>
+								<?php elseif ( '' !== $rssok_feed['name'] ) : ?>
+								<span><?php echo esc_html( $rssok_feed['name'] ); ?></span>
 								<?php endif; ?>
 							</div>
-							<?php if ( '' !== $item['category'] ) : ?>
-							<span class="topic-label" style="--cc:<?php echo esc_attr( $color ); ?>"><?php echo esc_html( $item['category'] ); ?></span>
+							<?php if ( '' !== $rssok_item['category'] ) : ?>
+							<span class="topic-label" style="--cc:<?php echo esc_attr( $rssok_color ); ?>"><?php echo esc_html( $rssok_item['category'] ); ?></span>
 							<?php endif; ?>
 						</div>
 					</div>
@@ -162,13 +161,13 @@ include RSSOK_PATH . 'views/partials/head.php';
 				<span class="pg-step is-off" aria-hidden="true">‹</span>
 				<?php endif; ?>
 
-				<?php foreach ( $pager as $p ) : ?>
-					<?php if ( null === $p ) : ?>
+				<?php foreach ( $pager as $rssok_p ) : ?>
+					<?php if ( null === $rssok_p ) : ?>
 				<span class="pg-gap" aria-hidden="true">…</span>
-					<?php elseif ( (int) $p === (int) $page ) : ?>
-				<span class="cur" aria-current="page"><?php echo (int) $p; ?></span>
+					<?php elseif ( (int) $rssok_p === (int) $page ) : ?>
+				<span class="cur" aria-current="page"><?php echo (int) $rssok_p; ?></span>
 					<?php else : ?>
-				<a href="<?php echo esc_url( \RSSOK\Front::latest_url( array( 'cat' => $active_cat, 'paged' => $p ) ) ); ?>"><?php echo (int) $p; ?></a>
+				<a href="<?php echo esc_url( \RSSOK\Front::latest_url( array( 'cat' => $active_cat, 'paged' => $rssok_p ) ) ); ?>"><?php echo (int) $rssok_p; ?></a>
 					<?php endif; ?>
 				<?php endforeach; ?>
 
@@ -184,8 +183,8 @@ include RSSOK_PATH . 'views/partials/head.php';
 				printf(
 					/* translators: 1: 起始序号, 2: 结束序号, 3: 文章总数 */
 					esc_html__( '第 %1$s–%2$s 篇 / 共 %3$s 篇', 'rssok' ),
-					esc_html( number_format_i18n( $range_start ) ),
-					esc_html( number_format_i18n( $range_end ) ),
+					esc_html( number_format_i18n( $rssok_range_start ) ),
+					esc_html( number_format_i18n( $rssok_range_end ) ),
 					esc_html( number_format_i18n( $total_items ) )
 				);
 				?>

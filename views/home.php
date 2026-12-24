@@ -6,10 +6,7 @@
  *
  * @var array  $meta        Feed 元信息
  * @var array  $categories  分类聚合数据
- * @var string $site_url    站点地址（末尾无斜杠）
  * @var string $site_name   站点名称
- * @var string $plugin_base 插件目录地址（末尾无斜杠）
- * @var string $asset_base  静态资源地址
  * @var string $entry_url   前台入口地址
  * @var string $favicon     站点图标（优先用户上传，插件图标兜底）
  * @var string $logo        站点 Logo（优先用户上传，插件图标兜底）
@@ -17,13 +14,11 @@
  * @var bool   $has_config  是否已填写用户名
  * @var array  $palette     卡片配色板
  * @var int    $per_page    每个分类初始展示的卡片数
- * @var string $style_ver   样式表版本号
- * @var string $script_ver  脚本版本号
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$nav_current = 'home';
+$rssok_nav_current = 'home';
 
 include RSSOK_PATH . 'views/partials/head.php';
 ?>
@@ -32,12 +27,12 @@ include RSSOK_PATH . 'views/partials/head.php';
 <nav class="catnav" aria-label="<?php echo esc_attr__( '分类快速导航', 'rssok' ); ?>">
 	<div class="catnav-inner">
 		<div class="catnav-track">
-			<?php $nav_i = 0; ?>
-			<?php foreach ( $categories as $cat_name => $cat ) : ?>
+			<?php $rssok_nav_i = 0; ?>
+			<?php foreach ( $categories as $rssok_cat_name => $rssok_cat ) : ?>
 			<?php
-			$nav_i++;
+			$rssok_nav_i++;
 			?>
-			<a class="catnav-chip" href="#cat-<?php echo (int) $nav_i; ?>" data-target="cat-<?php echo (int) $nav_i; ?>"><?php echo esc_html( $cat_name ); ?></a>
+			<a class="catnav-chip" href="#cat-<?php echo (int) $rssok_nav_i; ?>" data-target="cat-<?php echo (int) $rssok_nav_i; ?>"><?php echo esc_html( $rssok_cat_name ); ?></a>
 			<?php endforeach; ?>
 		</div>
 	</div>
@@ -70,42 +65,42 @@ include RSSOK_PATH . 'views/partials/head.php';
 			<?php endif; ?>
 		</div>
 	<?php else : ?>
-		<?php $sec_i = 0; ?>
-		<?php foreach ( $categories as $cat_name => $cat ) : ?>
+		<?php $rssok_sec_i = 0; ?>
+		<?php foreach ( $categories as $rssok_cat_name => $rssok_cat ) : ?>
 			<?php
-			$sec_i++;
-			$feeds = $cat['feeds'];
-			$total = count( $feeds );
+			$rssok_sec_i++;
+			$rssok_feeds = $rssok_cat['feeds'];
+			$rssok_total = count( $rssok_feeds );
 			?>
-		<section class="category" id="cat-<?php echo (int) $sec_i; ?>" data-cat="<?php echo esc_attr( $cat_name ); ?>">
+		<section class="category" id="cat-<?php echo (int) $rssok_sec_i; ?>" data-cat="<?php echo esc_attr( $rssok_cat_name ); ?>">
 			<h2 class="category-title">
-				<?php echo esc_html( $cat_name ); ?>
+				<?php echo esc_html( $rssok_cat_name ); ?>
 				<span class="count">
 					<?php
 					printf(
 						/* translators: %s: 网站数量 */
 						esc_html__( '%s 个网站', 'rssok' ),
-						esc_html( (string) $total )
+						esc_html( (string) $rssok_total )
 					);
 					?>
 				</span>
 			</h2>
 
 			<div class="feed-grid">
-				<?php foreach ( array_slice( $feeds, 0, $per_page ) as $feed ) : ?>
+				<?php foreach ( array_slice( $rssok_feeds, 0, $per_page ) as $rssok_feed ) : ?>
 					<?php include RSSOK_PATH . 'views/card.php'; ?>
 				<?php endforeach; ?>
 			</div>
 
-			<?php if ( $total > $per_page ) : ?>
+			<?php if ( $rssok_total > $per_page ) : ?>
 			<div class="load-more-wrap">
 				<button class="load-more-btn" type="button" data-action="category-more"
 					data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 					data-nonce="<?php echo esc_attr( wp_create_nonce( 'rssok_cards' ) ); ?>"
-					data-cat="<?php echo esc_attr( (string) $cat_name ); ?>"
+					data-cat="<?php echo esc_attr( (string) $rssok_cat_name ); ?>"
 					data-offset="<?php echo (int) $per_page; ?>"
 					data-limit="<?php echo (int) $per_page; ?>"
-					data-total="<?php echo (int) $total; ?>"
+					data-total="<?php echo (int) $rssok_total; ?>"
 					data-label-loading="<?php echo esc_attr__( '加载中…', 'rssok' ); ?>"
 					data-label-error="<?php echo esc_attr__( '加载失败，点击重试', 'rssok' ); ?>">
 					<span class="lm-text"><?php echo esc_html__( '加载更多网站', 'rssok' ); ?></span>

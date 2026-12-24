@@ -2,6 +2,20 @@
 
 本文件记录所有值得注意的改动。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.1] - 2026-12-24
+
+### 修复（WordPress.org Plugin Check 上架整改）
+
+- 插件头 `Plugin Name` 改为 `RSSOK`（满足官方名称至少 5 个拉丁字符的要求），移除不受允许的 `Update URI: false` 头
+- 删除隐藏仓库文件 `.gitattributes`、`.gitignore`、`languages/.gitkeep`，发布包不再包含隐藏文件
+- 文件可写检测由 `is_writable()` 改为 WordPress 提供的 `wp_is_writable()`，兼容 Windows 与受限主机
+- 前台样式表与脚本改走 `wp_enqueue_style()` / `wp_enqueue_script()` 登记，模板内仅用 `wp_print_styles()` / `wp_print_scripts()` 打印本插件句柄
+- 删除已不推荐的 `load_plugin_textdomain()` 调用（WordPress 4.6+ 自动加载翻译）
+- 后台用户名、AJAX 分类参数与 `REQUEST_URI` 补充 `sanitize_text_field( wp_unslash() )` 显式清洗
+- 所有视图模板局部变量统一加 `rssok_` 前缀，避免污染全局作用域
+- `readme.txt` 整份改为英文并更新 `Tested up to: 7.2`、`Stable tag: 1.3.1`
+- 同步更新 `languages/rssok.pot` 至 1.3.1；前台功能与页面结构保持不变
+
 ## [1.3.0] - 2026-12-08
 
 ### 新增
