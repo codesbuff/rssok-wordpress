@@ -29,7 +29,7 @@ $rssok_range_end   = min( $total_items, $page * $per_page );
 
 include RSSOK_PATH . 'views/partials/head.php';
 ?>
-<main class="articles-main">
+<main id="main" class="articles-main">
 	<div class="articles-page">
 		<header class="articles-head">
 			<h1 class="articles-title"><strong><?php echo esc_html__( '最新', 'rssok' ); ?></strong><?php echo esc_html__( '文章', 'rssok' ); ?></h1>
@@ -117,7 +117,7 @@ include RSSOK_PATH . 'views/partials/head.php';
 					<a class="article-shot" href="<?php echo esc_url( $rssok_go ); ?>" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1" aria-hidden="true">
 						<span class="article-shot-ph" style="--cc:<?php echo esc_attr( $rssok_color ); ?>"><?php echo esc_html( \RSSOK\Front::initial( '' !== $rssok_feed['name'] ? $rssok_feed['name'] : 'R' ) ); ?></span>
 						<?php if ( '' !== $rssok_cover ) : ?>
-						<img src="<?php echo esc_url( $rssok_cover ); ?>" alt="" width="128" height="80" loading="lazy" decoding="async" onerror="this.classList.add('is-error');">
+						<img class="article-shot-img" src="<?php echo esc_url( $rssok_cover ); ?>" alt="" width="128" height="80" loading="lazy" decoding="async">
 						<?php endif; ?>
 					</a>
 

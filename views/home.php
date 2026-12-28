@@ -39,7 +39,7 @@ include RSSOK_PATH . 'views/partials/head.php';
 </nav>
 <?php endif; ?>
 
-<main>
+<main id="main">
 	<h1 class="sr-only"><?php echo esc_html( $site_name ); ?></h1>
 
 	<?php if ( empty( $categories ) ) : ?>
@@ -93,6 +93,10 @@ include RSSOK_PATH . 'views/partials/head.php';
 			</div>
 
 			<?php if ( $rssok_total > $per_page ) : ?>
+			<?php
+			/* translators: %d: 当前已显示的网站数量 */
+			$rssok_label_loaded = __( '已显示 %d 个网站', 'rssok' );
+			?>
 			<div class="load-more-wrap">
 				<button class="load-more-btn" type="button" data-action="category-more"
 					data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
@@ -102,10 +106,12 @@ include RSSOK_PATH . 'views/partials/head.php';
 					data-limit="<?php echo (int) $per_page; ?>"
 					data-total="<?php echo (int) $rssok_total; ?>"
 					data-label-loading="<?php echo esc_attr__( '加载中…', 'rssok' ); ?>"
+					data-label-loaded="<?php echo esc_attr( $rssok_label_loaded ); ?>"
 					data-label-error="<?php echo esc_attr__( '加载失败，点击重试', 'rssok' ); ?>">
 					<span class="lm-text"><?php echo esc_html__( '加载更多网站', 'rssok' ); ?></span>
 					<span class="lm-spinner" style="display:none"></span>
 				</button>
+				<span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-load-status></span>
 			</div>
 			<?php endif; ?>
 		</section>

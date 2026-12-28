@@ -16,7 +16,7 @@ $rssok_feed_initial = \RSSOK\Front::initial( '' !== $rssok_feed['name'] ? $rssok
 <article class="feed-card" style="--cc:<?php echo esc_attr( $rssok_feed_color ); ?>">
 	<header class="feed-head">
 		<div class="feed-head-left">
-			<span class="feed-icon-wrap">
+			<span class="feed-icon-wrap" aria-hidden="true">
 				<span class="feed-icon-fallback"><?php echo esc_html( $rssok_feed_initial ); ?></span>
 				<?php if ( '' !== $rssok_feed['icon'] ) : ?>
 				<img class="feed-icon" width="40" height="40"

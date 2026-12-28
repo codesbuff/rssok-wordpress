@@ -4,7 +4,7 @@ Tags: rss, feed, rssok, reader, aggregator
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,8 @@ RSSOK reads the public favorites feed of an RSSOK user and renders its subscript
 * Front-end output does not depend on or get affected by the current theme.
 * Optional attribution links (a GitHub icon button and a "Powered by RSSOK!" footer link) are disabled by default and require an explicit opt-in under Settings → RSSOK.
 * New installations can preview the plugin in one click with the built-in demo user `jiuxiangce`, or by entering that username manually.
+* Mobile navigation menu with keyboard focus management, system-aware dark mode with live OS sync and manual override, state-aware theme toggle labels, reduced-motion support, skip link, larger touch targets, and screen-reader announcements for load-more results.
+* Invalid usernames are reported inline next to the field while preserving the submitted value and checkbox state.
 
 == External Services ==
 
@@ -32,12 +34,13 @@ This plugin connects to the RSSOK service to read the public favorites feed of t
 
 * Service: [RSSOK](https://rss.xxmd.com/)
 * What is sent: the site server requests `https://rss.xxmd.com/favorites/{username}/feed.xml` using the configured username. No site URL, user data, or visitor data is included in these server-side requests.
+* Feed icons: when sampling icon accent colors, the site server may also request the public icon URLs included in that feed. These requests only fetch the image bytes and do not send any site or visitor data; results are cached in the uploads directory.
 * Demo data: the public username `jiuxiangce` is provided as an optional testing account using the same feed URL pattern. It is only used if the site owner chooses the demo button or enters that username.
 * Terms of Use: https://rss.xxmd.com/terms
 * Privacy Policy: https://rss.xxmd.com/privacy
 * Disclaimer: https://rss.xxmd.com/disclaimer
 
-Feed icons and article images referenced by that public feed may be loaded directly by the visitor's browser from the URLs provided in the feed. As with any external image, those hosts can see the visitor's IP address and browser user agent.
+Feed icons and article images referenced by that public feed may also be loaded directly by the visitor's browser from the URLs provided in the feed. As with any external image, those hosts can see the visitor's IP address and browser user agent.
 
 == Installation ==
 
@@ -72,16 +75,27 @@ Add `define( 'RSSOK_SITE', 'https://your-domain.example' );` to `wp-config.php`,
 **Data and privacy**
 
 * No visitor tracking and no cookies. The browser only stores a local preference for day/night mode.
-* The server requests the public RSSOK feed for the configured username only. Nothing is sent to RSSOK beyond that feed URL.
+* The server requests the public RSSOK feed for the configured username. To extract icon accent colors, it may also fetch the public icon URLs included in that feed; no other data is sent to RSSOK or those image hosts.
 * Images referenced by the feed (feed icons and article images) are loaded by the visitor's browser from the URLs in the feed; those external hosts may log standard request data such as IP address and user agent.
 * Uninstalling removes settings, cache, and temporary data.
 
 == Screenshots ==
 
-1. Front-end aggregated reading page.
-2. Settings page.
+1. Front-end aggregated reading page (light and dark modes).
+2. Settings page with caching status.
 
 == Changelog ==
+
+= 1.3.4 =
+* Added a working mobile navigation menu with keyboard support: focus moves to the first menu item when opened, Escape closes and returns focus, and outside clicks close it.
+* Dark mode now follows the system preference without JavaScript, stays in sync when the system preference changes, and still supports a manual override with state-aware accessible labels. Page-wide transition flicker is suppressed while switching.
+* Accessibility: added a skip link and `<main>` landmarks, reduced-motion fallbacks for CSS and smooth scrolling, larger touch targets, and improved contrast for muted text, active navigation, category filters, current pagination, and decorative initials in both color schemes.
+* Long site names truncate with an ellipsis at 320px without pushing toolbar buttons off screen.
+* Load-more keeps keyboard focus while loading, exposes aria-busy, announces results and errors through a persistent status region, and moves focus to the first newly loaded card when the button is hidden.
+* Invalid usernames are reported inline, keep the entered value and checkbox state, and focus the field with aria-invalid and aria-describedby.
+* Environment warnings are shown only on the RSSOK settings screen and can be dismissed locally.
+* Removed the last inline onerror handler from the latest-articles cover image; image errors now use delegated handling plus an initial scan for images that failed before the script loaded, keeping strict CSP compatibility.
+* Updated the translation template with translator comments and placeholder-aware load-more count labels.
 
 = 1.3.3 =
 * Added a dismissible demo-user prompt on the RSSOK settings page. When no username is configured, administrators can click "Use demo user jiuxiangce" to save the public demo account and preview the front end immediately.
@@ -100,6 +114,9 @@ Add `define( 'RSSOK_SITE', 'https://your-domain.example' );` to `wp-config.php`,
 * Prefixed template variables, sanitized admin/AJAX/server inputs, and kept all front-end behavior unchanged.
 
 == Upgrade Notice ==
+
+= 1.3.4 =
+Accessibility, contrast, mobile navigation, theme syncing, and validation improvements. No settings changes are required.
 
 = 1.3.3 =
 Adds a one-click demo preview for reviewers and new installs. No settings are changed automatically.

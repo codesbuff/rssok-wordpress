@@ -21,15 +21,16 @@ defined( 'ABSPATH' ) || exit;
 $rssok_nav_current = isset( $rssok_nav_current ) ? (string) $rssok_nav_current : 'home';
 ?>
 <!doctype html>
-<html <?php language_attributes(); ?> data-mode="light">
+<html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
 	<title><?php echo esc_html( $page_title ); ?></title>
 	<?php if ( ! empty( $meta['description'] ) ) : ?>
 	<meta name="description" content="<?php echo esc_attr( $meta['description'] ); ?>">
 	<?php endif; ?>
-	<meta name="theme-color" content="#f14d42">
+	<meta name="theme-color" content="#c22c24">
 	<link rel="icon" href="<?php echo esc_url( $favicon ); ?>">
 	<?php if ( $has_config ) : ?>
 	<link rel="preconnect" href="<?php echo esc_url( \RSSOK\Plugin::site_url() ); ?>" crossorigin>
@@ -37,22 +38,26 @@ $rssok_nav_current = isset( $rssok_nav_current ) ? (string) $rssok_nav_current :
 	<?php wp_print_styles( array( 'rssok-front' ) ); ?>
 	<script>
 		(function () {
+			const root = document.documentElement;
+			let saved = '';
 			try {
-				var saved = localStorage.getItem('site-mode');
-				if (saved === 'light' || saved === 'dark') {
-					document.documentElement.dataset.mode = saved;
-				}
+				saved = localStorage.getItem('site-mode') || '';
 			} catch (err) {}
+			const mode = saved === 'light' || saved === 'dark'
+				? saved
+				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+			root.dataset.mode = mode;
 		})();
 	</script>
 </head>
 <body class="site">
+<a class="skip-link" href="#main"><?php echo esc_html__( '跳到主要内容', 'rssok' ); ?></a>
 <header class="topbar">
 	<div class="topbar-inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<span class="brand-ico-wrap">
+			<span class="brand-ico-wrap" aria-hidden="true">
 				<span class="brand-ico-fallback"><?php echo esc_html( \RSSOK\Front::initial( $site_name ) ); ?></span>
-				<img class="brand-ico" src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $site_name ); ?>"
+				<img class="brand-ico" src="<?php echo esc_url( $logo ); ?>" alt=""
 					width="40" height="40" decoding="async">
 			</span>
 			<div>
@@ -63,7 +68,7 @@ $rssok_nav_current = isset( $rssok_nav_current ) ? (string) $rssok_nav_current :
 			</div>
 		</a>
 
-		<nav class="topbar-nav" aria-label="<?php echo esc_attr__( '主导航', 'rssok' ); ?>">
+		<nav class="topbar-nav" id="site-nav" aria-label="<?php echo esc_attr__( '主导航', 'rssok' ); ?>">
 			<a class="topbar-nav-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<i aria-hidden="true"></i><?php echo esc_html__( '首页', 'rssok' ); ?>
 			</a>
@@ -88,8 +93,21 @@ $rssok_nav_current = isset( $rssok_nav_current ) ? (string) $rssok_nav_current :
 				</svg>
 			</a>
 			<?php endif; ?>
+			<button type="button" class="topbar-icon nav-toggle" id="navToggle"
+					aria-expanded="false" aria-controls="site-nav"
+					title="<?php echo esc_attr__( '打开导航菜单', 'rssok' ); ?>"
+					aria-label="<?php echo esc_attr__( '打开导航菜单', 'rssok' ); ?>"
+					data-label-open="<?php echo esc_attr__( '打开导航菜单', 'rssok' ); ?>"
+					data-label-close="<?php echo esc_attr__( '关闭导航菜单', 'rssok' ); ?>">
+				<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
+				</svg>
+			</button>
 			<button type="button" class="theme-toggle" id="modeToggle"
-					title="<?php echo esc_attr__( '切换日间 / 夜间模式', 'rssok' ); ?>" aria-label="<?php echo esc_attr__( '切换主题', 'rssok' ); ?>">
+					title="<?php echo esc_attr__( '切换到夜间模式', 'rssok' ); ?>"
+					aria-label="<?php echo esc_attr__( '切换到夜间模式', 'rssok' ); ?>"
+					data-label-to-dark="<?php echo esc_attr__( '切换到夜间模式', 'rssok' ); ?>"
+					data-label-to-light="<?php echo esc_attr__( '切换到日间模式', 'rssok' ); ?>">
 				<svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 					<circle cx="12" cy="12" r="4"/>
 					<path d="M12 2v2"/><path d="M12 20v2"/>
